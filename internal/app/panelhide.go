@@ -1,6 +1,7 @@
 package app
 
 import (
+	"finallyshell/internal/icons"
 	"finallyshell/internal/widgets"
 	"finallyshell/locales"
 
@@ -63,7 +64,7 @@ func (a *App) collapsedMainArea(c *ui.Context) {
 // (bottomPanelMenu); a panel row's has neither.
 func (a *App) panelTabRow(c *ui.Context, tabs []bottomTab, tab *int, collapsed bool) {
 	underTerminal := !a.current().isPanelTab()
-	row := ui.Row(c).PaddingX(6).AlignItems(ui.Center).BorderColor(colors.line)
+	row := ui.Row(c).PaddingX(8).Gap(4).AlignItems(ui.Center).Background(colors.sidebar).BorderColor(colors.line)
 	if collapsed {
 		row.BorderWidth(1, 0, 0, 0)
 	} else {
@@ -82,11 +83,7 @@ func (a *App) panelTabRow(c *ui.Context, tabs []bottomTab, tab *int, collapsed b
 		// scrolls them too (tabsWheel).
 		ui.ScrollHorizontal(c).Grow(1).MinWidth(0).Scrollbars(false).
 			TrackScroll(&a.panelTabsScroll).HandleInput(a.tabsWheel).Children(func() {
-			if collapsed {
-				a.collapsedTabs(c, labels, tab)
-			} else {
-				ui.Tabs(c, tab, labels...)
-			}
+			a.panelTabs(c, labels, tab, collapsed)
 		})
 		if underTerminal {
 			a.bottomPanelButton(c)
@@ -95,30 +92,63 @@ func (a *App) panelTabRow(c *ui.Context, tabs []bottomTab, tab *int, collapsed b
 	})
 }
 
-// collapsedTabs are the tabs of the collapsed bottom panel: ui.Tabs's
-// look with none chosen, as no page shows, and a click on one, the tab
-// of *tab's included, which ui.Tabs would not report, opens the panel on
-// it.
-func (a *App) collapsedTabs(c *ui.Context, labels []string, tab *int) {
+// panelTabs renders the bottom panel's tab strip with icons, hover states,
+// and an accent underline for the active tab (omitted while collapsed, where
+// clicking any tab re-opens the panel on it). When docked in a narrow right
+// column, tab icons hide automatically so more tabs remain visible at once.
+func (a *App) panelTabs(c *ui.Context, labels []string, tab *int, collapsed bool) {
 	t := c.Theme()
 	chosen := *tab
 	tabs := ui.TabsBase(c, &chosen, len(labels))
-	tabs.List.Gap(t.Space(1)).Children(func() {
+	clicked := false
+	showIcons := !(a.panelOnRight() && !a.current().isPanelTab() && a.rightWidth < 520)
+	tabs.List.Gap(2).Children(func() {
 		for i, label := range labels {
-			el := tabs.Tab(i).Padding(t.Space(2), t.Space(3)).FocusRing(false).TextColor(t.TextMuted)
-			if el.Hovered() {
-				el.TextColor(t.Text)
+			active := !collapsed && i == chosen
+			padX := float32(10)
+			if !showIcons {
+				padX = 8
 			}
-			el.Children(func() { ui.Text(c, label).SingleLine() })
+			el := tabs.Tab(i).Row().Gap(5).AlignItems(ui.Center).Padding(7, padX).
+				FocusRing(false).Cursor(ui.CursorPointer)
+			ink := t.TextMuted
+			iconColor := t.TextMuted.Alpha(0.8)
+			switch {
+			case active:
+				ink = t.Text
+				iconColor = t.Accent
+			case el.Hovered():
+				ink = t.Text
+				iconColor = t.Text.Alpha(0.8)
+				el.Background(t.Text.Alpha(0.05)).Radius(5)
+			}
+			el.TextColor(ink)
+			el.Children(func() {
+				if showIcons && i >= 0 && i < len(panelTabIcons) {
+					ui.Icon(c, icons.Get(panelTabIcons[i])).FontSize(13).TextColor(iconColor).Shrink(0)
+				}
+				txt := ui.Text(c, label).FontSize(12.5).SingleLine()
+				if active {
+					txt.Bold()
+				}
+				if active {
+					ui.Box(c).Absolute().Bottom(0).Left(8).Right(8).Height(2).Radius(1).Background(t.Accent)
+				}
+			})
 			if el.Clicked() {
 				chosen = i
+				clicked = true
 			}
 		}
 	})
-	if chosen != *tab || tabs.List.Changed() {
-		*tab = chosen
-		a.setBottomPanelHidden(false)
+	if collapsed {
+		if clicked || chosen != *tab || tabs.List.Changed() {
+			*tab = chosen
+			a.setBottomPanelHidden(false)
+		}
+		return
 	}
+	*tab = chosen
 }
 
 // bottomPanelButton is the button that collapses the bottom panel, a

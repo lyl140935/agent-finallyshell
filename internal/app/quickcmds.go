@@ -206,7 +206,8 @@ const quickGroupsWidth = 170
 // groups, and New group.
 func (a *App) quickGroups(c *ui.Context, store *config.QuickCommands) {
 	q := &a.quickUI
-	ui.Column(c).Width(quickGroupsWidth).Shrink(0).BorderWidth(0, 1, 0, 0).BorderColor(colors.line).Children(func() {
+	ui.Column(c).Width(quickGroupsWidth).Shrink(0).Background(colors.sidebar).
+		BorderWidth(0, 1, 0, 0).BorderColor(colors.line).Children(func() {
 		ui.Scroll(c).Grow(1).MinHeight(0).Padding(6).Gap(2).Children(func() {
 			a.quickGroupRow(c, store, nil)
 			for _, g := range store.Groups {
@@ -216,10 +217,14 @@ func (a *App) quickGroups(c *ui.Context, store *config.QuickCommands) {
 				a.groupNameField(c)
 				return
 			}
-			add := ui.Row(c.Key("new-group")).Gap(4).Padding(6, 8).AlignItems(ui.Center).Cursor(ui.CursorPointer).
-				TextColor(theme.Accent).Children(func() {
+			add := ui.Row(c.Key("new-group")).Gap(5).Padding(6, 8).Radius(6).AlignItems(ui.Center).Cursor(ui.CursorPointer).
+				TextColor(theme.Accent)
+			if add.Hovered() {
+				add.Background(theme.Accent.Alpha(0.1))
+			}
+			add.Children(func() {
 				ui.Icon(c, icons.Get("plus")).FontSize(13)
-				ui.Text(c, locales.QuickNewGroup()).SingleLine()
+				ui.Text(c, locales.QuickNewGroup()).FontSize(12.5).SingleLine()
 			})
 			if add.Clicked() {
 				q.naming = &groupNaming{text: locales.QuickNewGroup(), fresh: true}
@@ -242,12 +247,12 @@ func (a *App) quickGroupRow(c *ui.Context, store *config.QuickCommands, g *confi
 		}
 	}
 	on := q.group == id
-	row := ui.Row(c.Key("group-"+id)).Gap(6).Padding(5, 8).Radius(5).AlignItems(ui.Center).
+	row := ui.Row(c.Key("group-"+id)).Gap(6).Padding(6, 9).Radius(6).AlignItems(ui.Center).
 		Cursor(ui.CursorPointer).Border(1, ui.Transparent).Label(name)
 	if on {
 		row.Background(theme.Selection).TextColor(theme.Accent)
 	} else if row.Hovered() {
-		row.Background(theme.SurfaceHover)
+		row.Background(theme.Text.Alpha(0.05))
 	}
 	if g != nil {
 		if _, over := ui.DragOver[quickDrag](row); over {
@@ -274,7 +279,12 @@ func (a *App) quickGroupRow(c *ui.Context, store *config.QuickCommands, g *confi
 		if on {
 			t.Bold()
 		}
-		ui.Text(c, strconv.Itoa(count)).FontSize(11).TextColor(theme.TextMuted).Shrink(0)
+		badgeBg, badgeFg := colors.pill, theme.TextMuted
+		if on {
+			badgeBg, badgeFg = theme.Accent.Alpha(0.16), theme.Accent
+		}
+		ui.Text(c, strconv.Itoa(count)).FontSize(10.5).TextColor(badgeFg).Background(badgeBg).
+			Padding(1, 5).Radius(8).SingleLine().Shrink(0)
 	})
 	if row.Clicked() {
 		q.group = id
@@ -472,12 +482,15 @@ func (a *App) quickButton(c *ui.Context, store *config.QuickCommands, s *Session
 	lines := config.QuickCommandLines(cmd.Text)
 	title := cmd.Title()
 	btn := ui.Button(c.Key(cmd.ID), "").Label(title).Tooltip(cmd.Text).AccessDisabled(!live).
-		MaxWidth(420).MinWidth(0).Border(1, theme.Border).Drag(quickDrag{cmd.ID})
+		MaxWidth(420).MinWidth(0).Padding(5, 10).Gap(6).Radius(7).
+		Background(colors.card).Border(1, colors.cardBorder).Drag(quickDrag{cmd.ID})
 	switch {
 	case btn.Dragging():
 		btn.Opacity(0.4)
 	case !live:
 		btn.Opacity(0.5)
+	case btn.Hovered():
+		btn.Background(colors.cardHover).Border(1, theme.Accent.Alpha(0.55))
 	}
 	if _, over := ui.DragOver[quickDrag](btn); over {
 		btn.Border(1, theme.Accent)
@@ -487,9 +500,10 @@ func (a *App) quickButton(c *ui.Context, store *config.QuickCommands, s *Session
 		switch {
 		case len(lines) > 1:
 			ui.Text(c, locales.QuickLines(len(lines))).FontSize(11).TextColor(theme.TextMuted).
-				Padding(0, 4).Border(1, theme.Border).Radius(3).SingleLine().Shrink(0)
+				Padding(1, 5).Background(colors.pill).Radius(4).SingleLine().Shrink(0)
 		case len(lines) == 1 && strings.TrimSpace(cmd.Name) != "":
-			ui.Text(c, strings.TrimSpace(lines[0])).Font("monospace").FontSize(12).TextColor(theme.TextMuted).
+			ui.Text(c, strings.TrimSpace(lines[0])).Font("monospace").FontSize(11.5).TextColor(theme.TextMuted).
+				Padding(1, 5).Background(colors.pill).Radius(4).
 				SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 		}
 	})

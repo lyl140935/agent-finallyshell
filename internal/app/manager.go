@@ -297,12 +297,13 @@ func (a *App) managerView(c *ui.Context) {
 		m.filter = ""
 	}
 	var later []func() // what changes the tree, once it is built
-	ui.Column(c).Fill().Children(func() {
+	ui.Column(c).Fill().Background(theme.Background).Children(func() {
 		a.managerToolbar(c)
-		ui.Column(c).Grow(1).MinHeight(0).Padding(0, 10).Children(func() {
+		ui.Column(c).Grow(1).MinHeight(0).Padding(10, 12).Children(func() {
 			a.managerTable(c, &later)
 		})
-		ui.Row(c).Gap(12).Padding(8, 12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Gap(12).Padding(8, 14).AlignItems(ui.Center).Background(colors.sidebar).
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
 			closeAfter := !a.settings.KeepManagerOpen
 			if ui.Checkbox(c, &closeAfter, locales.CloseAfterConnect()).Changed() {
 				a.changeSettings(func() { a.settings.KeepManagerOpen = !closeAfter })
@@ -324,7 +325,8 @@ func (a *App) managerView(c *ui.Context) {
 
 func (a *App) managerToolbar(c *ui.Context) {
 	m := &a.manager
-	ui.Row(c).Gap(10).Padding(8, 10).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).Gap(10).Padding(9, 12).AlignItems(ui.Center).Background(colors.sidebar).
+		BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
 		ui.Toolbar(c, func() {
 			// A tool shows its icon, and short when it is not "".
 			toolText := func(icon, label, short string) ui.Element {
@@ -638,10 +640,10 @@ func (a *App) managerTable(c *ui.Context, later *[]func()) {
 				ui.Icon(c, icons.Get(icon)).FontSize(14).TextColor(color.Alpha(0.75))
 				text(h.Title())
 			case 1:
-				text(h.Addr)
+				ui.Text(c, h.Addr).Font("monospace").FontSize(12.5).SingleLine().TextColor(color).MinWidth(0)
 			case 2:
 				ui.Spacer(c)
-				text(strconv.Itoa(h.PortOr22()))
+				ui.Text(c, strconv.Itoa(h.PortOr22())).Font("monospace").FontSize(12.5).SingleLine().TextColor(color).MinWidth(0)
 			case 3:
 				text(h.User)
 			case 4:
@@ -652,7 +654,7 @@ func (a *App) managerTable(c *ui.Context, later *[]func()) {
 		if h.Deleted() {
 			cell.Tooltip(locales.DeletedAt(h.DeletedAt.Local().Format("2006-01-02 15:04")))
 		}
-	}).Grow(1).Border(1, theme.Border).Radius(4)
+	}).Grow(1).Border(1, colors.cardBorder).Radius(8)
 	dropZone(table, managerItem{}, m.filter)
 	m.over = over
 	table.Children(func() {

@@ -418,20 +418,24 @@ func (a *App) transferPanel(c *ui.Context) {
 // popover: its name, where it goes, its progress or how it ended, and
 // what can be done with it.
 func (a *App) transferRow(c *ui.Context, t *transferJob) {
-	row := ui.Row(c).Gap(10).Padding(6, 10).BorderWidth(0, 0, 1, 0).BorderColor(colors.rowLine)
+	row := ui.Row(c).Gap(10).Padding(8, 12).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.rowLine)
 	row.Children(func() {
 		ic, dirLabel, dest := icons.Get("upload"), locales.UploadDirection(), t.sess.label()+":"+t.dstDir
+		badgeColor := colors.tx
 		if t.dir == download {
 			ic, dirLabel, dest = icons.Get("download"), locales.DownloadDirection(), t.dstDir
+			badgeColor = theme.Accent
 		}
 		if t.archive {
 			dirLabel = t.archiveLabel()
 		}
-		ui.Icon(c, ic).FontSize(16).TextColor(theme.TextMuted)
+		ui.Box(c).Size(28, 28).Center().Radius(7).Background(badgeColor.Alpha(0.12)).Shrink(0).Children(func() {
+			ui.Icon(c, ic).FontSize(14).TextColor(badgeColor)
+		})
 		ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Text(c, t.name()).SingleLine().Shrink(1).MinWidth(0)
-				widgets.Muted(c, dirLabel+" → "+dest).FontSize(11.5).SingleLine().Grow(1).MinWidth(0)
+			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, t.name()).Bold().SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
+				widgets.Muted(c, dirLabel+" → "+dest).FontSize(11.5).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
 			})
 			switch t.state {
 			case transferWaiting:

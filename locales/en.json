@@ -1647,6 +1647,54 @@
   "agentWindowsAddr": "{addr} (Bitwarden uses it too)",
   "optionThisComputerOnly": "Only for this computer: not synced.",
   "agentSettings": "SSH agent settings",
+  "agentSwitch": "Switch to Agent",
+  "agentShellFailed": "Ask AI to analyze this error",
+  "agentDismissFailure": "Not now",
+  "agentSwitchHint": "Ctrl+Shift+I to switch modes",
+  "agentUnknownResult": "Result unavailable",
+  "agentExecDisabled": "Enable the host’s exec channel to run an approved command.",
+  "agentInvalidCommand": "Enter a non-empty shell command without unsupported control characters.",
+  "optionsAgent": "AI agent",
+  "agentModeShell": "Shell",
+  "agentModeAgent": "Agent",
+  "agentThinking": "AI is thinking...",
+  "agentStop": "Stop",
+  "agentSettingsMissing": "Configure the Agent endpoint, model and API key first.",
+  "agentRequestFailed": "Agent request failed: {error}",
+  "agentCommandApproval": "Approve running this command and viewing its output?",
+  "agentExecute": "Run",
+  "agentEdit": "Edit",
+  "agentEditDone": "Done",
+  "agentReject": "Reject",
+  "agentExecuted": "Executed",
+  "agentExited": "Exited with code {code}",
+  "@agentExited": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "agentRejected": "Rejected",
+  "agentNewSession": "New session",
+  "agentPrompt": "Ask the Agent",
+  "agentPromptPlaceholder": "Enter a command or ask AI...",
+  "agentSend": "Send",
+  "agentStatusRunning": "Running command...",
+  "agentRetry": "Retry",
+  "agentRejectedContext": "I rejected that command. Explain a safer alternative or continue without running it.",
+  "agentEndpoint": "OpenAI-compatible endpoint",
+  "agentEndpointHint": "Use a base URL or a URL ending in /chat/completions.",
+  "agentModel": "Model",
+  "agentAPIKey": "API key",
+  "agentAPIKeyHint": "Stored in the system credential store, not settings.json.",
+  "@agentRequestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errAgentNotFound": "No SSH agent at {addr}: {error}",
   "errAgentNoAddress": "No SSH agent: SSH_AUTH_SOCK is not set. Enter the agent's address in Options › General.",
   "errAgentNoKeys": "The SSH agent at {addr} has no keys",

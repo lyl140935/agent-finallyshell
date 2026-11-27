@@ -15,7 +15,7 @@ import (
 	"finallyshell/internal/widgets"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -227,6 +227,9 @@ type App struct {
 	optionsNav widgets.NavState
 	// The Check of the SSH agent's address on the General page (agent.go).
 	agentOptionCheck agentCheck
+	agentKey         string
+	agentKeyReady    bool
+	agentKeyLoading  bool
 	// Quitting: asking whether to, or told to go ahead.
 	askingQuit, quitApproved bool
 
@@ -276,6 +279,33 @@ type App struct {
 	// Where the command bar and the Commands tab send (sendtarget.go):
 	// never saved, the current session at every start.
 	sendTo sendTarget
+
+	// Transient visual feedback after copying text to the clipboard.
+	copyTag   string
+	copyUntil time.Time
+}
+
+// markCopied records that tag was just copied so its button can show brief
+// confirmation feedback, scheduling a redraw once the indicator expires.
+func (a *App) markCopied(c *ui.Context, tag string) {
+	a.copyTag = tag
+	a.copyUntil = c.Now().Add(1500 * time.Millisecond)
+	c.After(1500 * time.Millisecond)
+}
+
+// isCopied reports whether tag is currently within its post-copy feedback window.
+func (a *App) isCopied(c *ui.Context, tag string) bool {
+	if a.copyTag != tag || a.copyUntil.IsZero() {
+		return false
+	}
+	rem := a.copyUntil.Sub(c.Now())
+	if rem <= 0 {
+		a.copyTag = ""
+		a.copyUntil = time.Time{}
+		return false
+	}
+	c.After(rem)
+	return true
 }
 
 // New makes the app's state, with the hosts and settings saved on disk.

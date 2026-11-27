@@ -126,14 +126,20 @@ func historyKey(goos string) keyCombo {
 func (a *App) commandBar(c *ui.Context, s *Session) {
 	b := &s.bar
 	live := barLive(s)
-	row := ui.Row(c.Key("command-bar")).Padding(4, 8).Gap(6).AlignItems(ui.Center).
-		Background(theme.Background).BorderWidth(1, 0, 0, 0).BorderColor(colors.line)
+	row := ui.Row(c.Key("command-bar")).Padding(5, 10).Gap(7).AlignItems(ui.Center).
+		Background(colors.sidebar).BorderWidth(1, 0, 0, 0).BorderColor(colors.line)
 	var input ui.Element
 	var button bool // History clicked
 	row.Children(func() {
 		// The icon says what the bar is for: it has no placeholder, but
 		// for which pane it sends to while the session has several.
-		ui.Icon(c, icons.Get("terminal")).FontSize(13).TextColor(theme.TextMuted)
+		iconTint := theme.TextMuted
+		if b.focused && live {
+			iconTint = theme.Accent
+		}
+		ui.Box(c).Size(22, 22).Center().Radius(5).Background(colors.pill).Shrink(0).Children(func() {
+			ui.Icon(c, icons.Get("terminal")).FontSize(13).TextColor(iconTint)
+		})
 		input = ui.TextInput(c, &b.text).Grow(1).MinWidth(0).Label(locales.CmdBarLabel()).Disabled(!live)
 		placeholder := ""
 		if s.split() {
@@ -261,6 +267,7 @@ func (a *App) sendLine(s *Session, line string, enter bool) {
 		term.Send([]byte(line))
 		return
 	}
+	a.watchShellOutput(s.pane())
 	term.Send([]byte(line + "\r"))
 	s.shellCommandSent()
 	if cmd := strings.TrimSpace(line); a.historyOn() && config.Keepable(cmd) {
@@ -602,10 +609,10 @@ func (a *App) barPopover(c *ui.Context, s *Session, row ui.Element) {
 	}
 	open := true
 	ui.PopoverBase(c, row, &open, func(panel ui.Element) {
-		panel.AttachTo(row, ui.AnchorTopLeft, ui.AnchorBottomLeft).Margin(0, 0, 2, 0).Left(popupInset).
-			Width(panelW).Padding(4).Gap(2).
-			Background(theme.Background).Border(1, theme.Border).Radius(6).
-			Shadow(0, 4, 16, 0, ui.RGBA(0, 0, 0, 0.25)).Label(view.title)
+		panel.AttachTo(row, ui.AnchorTopLeft, ui.AnchorBottomLeft).Margin(0, 0, 4, 0).Left(popupInset).
+			Width(panelW).Padding(6).Gap(4).
+			Background(theme.Background).Border(1, theme.Border).Radius(8).
+			Shadow(0, 6, 20, 0, ui.RGBA(0, 0, 0, 0.22)).Label(view.title)
 		a.popupHeader(c, s, view)
 		switch {
 		case len(view.items) == 0 && view.err != "":
@@ -627,8 +634,9 @@ func (a *App) barPopover(c *ui.Context, s *Session, row ui.Element) {
 // popupHeader is the line above a popup's items: the folder or what it
 // lists, and the keys, or Clear list in the history.
 func (a *App) popupHeader(c *ui.Context, s *Session, view popupContent) {
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(2, 6).Children(func() {
-		ui.Text(c, view.title).FontSize(12).TextColor(theme.TextMuted).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
+	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(3, 6, 6, 6).
+		BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
+		ui.Text(c, view.title).FontSize(12).Bold().TextColor(theme.TextMuted).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 		if view.loading {
 			ui.Spinner(c).FontSize(11)
 		}
@@ -679,7 +687,7 @@ func (a *App) gridCell(c *ui.Context, s *Session, view popupContent, i int) {
 	b := &s.bar
 	it := view.items[i]
 	on := i == b.sel
-	cell := ui.Row(c).Width(popupCellWidth).Gap(6).AlignItems(ui.Center).Padding(3, 6).Radius(4)
+	cell := ui.Row(c).Width(popupCellWidth).Gap(6).AlignItems(ui.Center).Padding(4, 7).Radius(5)
 	text := theme.Text
 	if it.hidden {
 		text = theme.TextMuted
@@ -692,6 +700,8 @@ func (a *App) gridCell(c *ui.Context, s *Session, view popupContent, i int) {
 	if on {
 		cell.Background(theme.Accent)
 		text = theme.AccentText
+	} else if !it.bad && cell.Hovered() {
+		cell.Background(theme.SurfaceHover)
 	}
 	cell.Children(func() {
 		if b.popup == popupPaths {
@@ -721,11 +731,13 @@ func (a *App) historyRows(c *ui.Context, s *Session, view popupContent) {
 		i := n - 1 - r
 		it := view.items[i]
 		on := i == b.sel
-		row := ui.Row(c).Padding(3, 8).Radius(4).AlignItems(ui.Center).Cursor(ui.CursorPointer)
+		row := ui.Row(c).Padding(4, 8).Radius(5).AlignItems(ui.Center).Cursor(ui.CursorPointer)
 		if on && b.field < 0 {
 			row.Background(theme.Accent)
 		} else if on {
 			row.Background(theme.Selection)
+		} else if row.Hovered() {
+			row.Background(theme.SurfaceHover)
 		}
 		field := -1 // a field clicked
 		row.Children(func() {

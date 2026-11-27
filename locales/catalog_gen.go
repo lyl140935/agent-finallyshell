@@ -9880,6 +9880,346 @@ func (msgs Messages) AgentSettings() string {
 	return Catalog.Format(msgs.locale, "agentSettings", nil)
 }
 
+// AgentSwitch says "Switch to Agent"
+// in the language the app shows.
+func AgentSwitch() string { return In(i18n.Locale()).AgentSwitch() }
+
+// AgentSwitch says "Switch to Agent"
+// in the language of msgs.
+func (msgs Messages) AgentSwitch() string {
+	return Catalog.Format(msgs.locale, "agentSwitch", nil)
+}
+
+// AgentShellFailed says "Ask AI to analyze this error"
+// in the language the app shows.
+func AgentShellFailed() string { return In(i18n.Locale()).AgentShellFailed() }
+
+// AgentShellFailed says "Ask AI to analyze this error"
+// in the language of msgs.
+func (msgs Messages) AgentShellFailed() string {
+	return Catalog.Format(msgs.locale, "agentShellFailed", nil)
+}
+
+// AgentDismissFailure says "Not now"
+// in the language the app shows.
+func AgentDismissFailure() string { return In(i18n.Locale()).AgentDismissFailure() }
+
+// AgentDismissFailure says "Not now"
+// in the language of msgs.
+func (msgs Messages) AgentDismissFailure() string {
+	return Catalog.Format(msgs.locale, "agentDismissFailure", nil)
+}
+
+// AgentSwitchHint says "Ctrl+Shift+I to switch modes"
+// in the language the app shows.
+func AgentSwitchHint() string { return In(i18n.Locale()).AgentSwitchHint() }
+
+// AgentSwitchHint says "Ctrl+Shift+I to switch modes"
+// in the language of msgs.
+func (msgs Messages) AgentSwitchHint() string {
+	return Catalog.Format(msgs.locale, "agentSwitchHint", nil)
+}
+
+// AgentUnknownResult says "Result unavailable"
+// in the language the app shows.
+func AgentUnknownResult() string { return In(i18n.Locale()).AgentUnknownResult() }
+
+// AgentUnknownResult says "Result unavailable"
+// in the language of msgs.
+func (msgs Messages) AgentUnknownResult() string {
+	return Catalog.Format(msgs.locale, "agentUnknownResult", nil)
+}
+
+// AgentExecDisabled says "Enable the host’s exec channel to run an approved command."
+// in the language the app shows.
+func AgentExecDisabled() string { return In(i18n.Locale()).AgentExecDisabled() }
+
+// AgentExecDisabled says "Enable the host’s exec channel to run an approved command."
+// in the language of msgs.
+func (msgs Messages) AgentExecDisabled() string {
+	return Catalog.Format(msgs.locale, "agentExecDisabled", nil)
+}
+
+// AgentInvalidCommand says "Enter a non-empty shell command without unsupported control characters."
+// in the language the app shows.
+func AgentInvalidCommand() string { return In(i18n.Locale()).AgentInvalidCommand() }
+
+// AgentInvalidCommand says "Enter a non-empty shell command without unsupported control characters."
+// in the language of msgs.
+func (msgs Messages) AgentInvalidCommand() string {
+	return Catalog.Format(msgs.locale, "agentInvalidCommand", nil)
+}
+
+// OptionsAgent says "AI agent"
+// in the language the app shows.
+func OptionsAgent() string { return In(i18n.Locale()).OptionsAgent() }
+
+// OptionsAgent says "AI agent"
+// in the language of msgs.
+func (msgs Messages) OptionsAgent() string {
+	return Catalog.Format(msgs.locale, "optionsAgent", nil)
+}
+
+// AgentModeShell says "Shell"
+// in the language the app shows.
+func AgentModeShell() string { return In(i18n.Locale()).AgentModeShell() }
+
+// AgentModeShell says "Shell"
+// in the language of msgs.
+func (msgs Messages) AgentModeShell() string {
+	return Catalog.Format(msgs.locale, "agentModeShell", nil)
+}
+
+// AgentModeAgent says "Agent"
+// in the language the app shows.
+func AgentModeAgent() string { return In(i18n.Locale()).AgentModeAgent() }
+
+// AgentModeAgent says "Agent"
+// in the language of msgs.
+func (msgs Messages) AgentModeAgent() string {
+	return Catalog.Format(msgs.locale, "agentModeAgent", nil)
+}
+
+// AgentThinking says "AI is thinking..."
+// in the language the app shows.
+func AgentThinking() string { return In(i18n.Locale()).AgentThinking() }
+
+// AgentThinking says "AI is thinking..."
+// in the language of msgs.
+func (msgs Messages) AgentThinking() string {
+	return Catalog.Format(msgs.locale, "agentThinking", nil)
+}
+
+// AgentStop says "Stop"
+// in the language the app shows.
+func AgentStop() string { return In(i18n.Locale()).AgentStop() }
+
+// AgentStop says "Stop"
+// in the language of msgs.
+func (msgs Messages) AgentStop() string {
+	return Catalog.Format(msgs.locale, "agentStop", nil)
+}
+
+// AgentSettingsMissing says "Configure the Agent endpoint, model and API key first."
+// in the language the app shows.
+func AgentSettingsMissing() string { return In(i18n.Locale()).AgentSettingsMissing() }
+
+// AgentSettingsMissing says "Configure the Agent endpoint, model and API key first."
+// in the language of msgs.
+func (msgs Messages) AgentSettingsMissing() string {
+	return Catalog.Format(msgs.locale, "agentSettingsMissing", nil)
+}
+
+// AgentRequestFailed says "Agent request failed: {error}"
+// in the language the app shows.
+func AgentRequestFailed(error string) string { return In(i18n.Locale()).AgentRequestFailed(error) }
+
+// AgentRequestFailed says "Agent request failed: {error}"
+// in the language of msgs.
+func (msgs Messages) AgentRequestFailed(error string) string {
+	return Catalog.Format(msgs.locale, "agentRequestFailed", map[string]any{"error": error})
+}
+
+// AgentCommandApproval says "Approve running this command and viewing its output?"
+// in the language the app shows.
+func AgentCommandApproval() string { return In(i18n.Locale()).AgentCommandApproval() }
+
+// AgentCommandApproval says "Approve running this command and viewing its output?"
+// in the language of msgs.
+func (msgs Messages) AgentCommandApproval() string {
+	return Catalog.Format(msgs.locale, "agentCommandApproval", nil)
+}
+
+// AgentExecute says "Run"
+// in the language the app shows.
+func AgentExecute() string { return In(i18n.Locale()).AgentExecute() }
+
+// AgentExecute says "Run"
+// in the language of msgs.
+func (msgs Messages) AgentExecute() string {
+	return Catalog.Format(msgs.locale, "agentExecute", nil)
+}
+
+// AgentEdit says "Edit"
+// in the language the app shows.
+func AgentEdit() string { return In(i18n.Locale()).AgentEdit() }
+
+// AgentEdit says "Edit"
+// in the language of msgs.
+func (msgs Messages) AgentEdit() string {
+	return Catalog.Format(msgs.locale, "agentEdit", nil)
+}
+
+// AgentEditDone says "Done"
+// in the language the app shows.
+func AgentEditDone() string { return In(i18n.Locale()).AgentEditDone() }
+
+// AgentEditDone says "Done"
+// in the language of msgs.
+func (msgs Messages) AgentEditDone() string {
+	return Catalog.Format(msgs.locale, "agentEditDone", nil)
+}
+
+// AgentReject says "Reject"
+// in the language the app shows.
+func AgentReject() string { return In(i18n.Locale()).AgentReject() }
+
+// AgentReject says "Reject"
+// in the language of msgs.
+func (msgs Messages) AgentReject() string {
+	return Catalog.Format(msgs.locale, "agentReject", nil)
+}
+
+// AgentExecuted says "Executed"
+// in the language the app shows.
+func AgentExecuted() string { return In(i18n.Locale()).AgentExecuted() }
+
+// AgentExecuted says "Executed"
+// in the language of msgs.
+func (msgs Messages) AgentExecuted() string {
+	return Catalog.Format(msgs.locale, "agentExecuted", nil)
+}
+
+// AgentExited says "Exited with code {code}"
+// in the language the app shows.
+func AgentExited(code int) string { return In(i18n.Locale()).AgentExited(code) }
+
+// AgentExited says "Exited with code {code}"
+// in the language of msgs.
+func (msgs Messages) AgentExited(code int) string {
+	return Catalog.Format(msgs.locale, "agentExited", map[string]any{"code": code})
+}
+
+// AgentRejected says "Rejected"
+// in the language the app shows.
+func AgentRejected() string { return In(i18n.Locale()).AgentRejected() }
+
+// AgentRejected says "Rejected"
+// in the language of msgs.
+func (msgs Messages) AgentRejected() string {
+	return Catalog.Format(msgs.locale, "agentRejected", nil)
+}
+
+// AgentNewSession says "New session"
+// in the language the app shows.
+func AgentNewSession() string { return In(i18n.Locale()).AgentNewSession() }
+
+// AgentNewSession says "New session"
+// in the language of msgs.
+func (msgs Messages) AgentNewSession() string {
+	return Catalog.Format(msgs.locale, "agentNewSession", nil)
+}
+
+// AgentPrompt says "Ask the Agent"
+// in the language the app shows.
+func AgentPrompt() string { return In(i18n.Locale()).AgentPrompt() }
+
+// AgentPrompt says "Ask the Agent"
+// in the language of msgs.
+func (msgs Messages) AgentPrompt() string {
+	return Catalog.Format(msgs.locale, "agentPrompt", nil)
+}
+
+// AgentPromptPlaceholder says "Enter a command or ask AI..."
+// in the language the app shows.
+func AgentPromptPlaceholder() string { return In(i18n.Locale()).AgentPromptPlaceholder() }
+
+// AgentPromptPlaceholder says "Enter a command or ask AI..."
+// in the language of msgs.
+func (msgs Messages) AgentPromptPlaceholder() string {
+	return Catalog.Format(msgs.locale, "agentPromptPlaceholder", nil)
+}
+
+// AgentSend says "Send"
+// in the language the app shows.
+func AgentSend() string { return In(i18n.Locale()).AgentSend() }
+
+// AgentSend says "Send"
+// in the language of msgs.
+func (msgs Messages) AgentSend() string {
+	return Catalog.Format(msgs.locale, "agentSend", nil)
+}
+
+// AgentStatusRunning says "Running command..."
+// in the language the app shows.
+func AgentStatusRunning() string { return In(i18n.Locale()).AgentStatusRunning() }
+
+// AgentStatusRunning says "Running command..."
+// in the language of msgs.
+func (msgs Messages) AgentStatusRunning() string {
+	return Catalog.Format(msgs.locale, "agentStatusRunning", nil)
+}
+
+// AgentRetry says "Retry"
+// in the language the app shows.
+func AgentRetry() string { return In(i18n.Locale()).AgentRetry() }
+
+// AgentRetry says "Retry"
+// in the language of msgs.
+func (msgs Messages) AgentRetry() string {
+	return Catalog.Format(msgs.locale, "agentRetry", nil)
+}
+
+// AgentRejectedContext says "I rejected that command. Explain a safer alternative or continue without running it."
+// in the language the app shows.
+func AgentRejectedContext() string { return In(i18n.Locale()).AgentRejectedContext() }
+
+// AgentRejectedContext says "I rejected that command. Explain a safer alternative or continue without running it."
+// in the language of msgs.
+func (msgs Messages) AgentRejectedContext() string {
+	return Catalog.Format(msgs.locale, "agentRejectedContext", nil)
+}
+
+// AgentEndpoint says "OpenAI-compatible endpoint"
+// in the language the app shows.
+func AgentEndpoint() string { return In(i18n.Locale()).AgentEndpoint() }
+
+// AgentEndpoint says "OpenAI-compatible endpoint"
+// in the language of msgs.
+func (msgs Messages) AgentEndpoint() string {
+	return Catalog.Format(msgs.locale, "agentEndpoint", nil)
+}
+
+// AgentEndpointHint says "Use a base URL or a URL ending in /chat/completions."
+// in the language the app shows.
+func AgentEndpointHint() string { return In(i18n.Locale()).AgentEndpointHint() }
+
+// AgentEndpointHint says "Use a base URL or a URL ending in /chat/completions."
+// in the language of msgs.
+func (msgs Messages) AgentEndpointHint() string {
+	return Catalog.Format(msgs.locale, "agentEndpointHint", nil)
+}
+
+// AgentModel says "Model"
+// in the language the app shows.
+func AgentModel() string { return In(i18n.Locale()).AgentModel() }
+
+// AgentModel says "Model"
+// in the language of msgs.
+func (msgs Messages) AgentModel() string {
+	return Catalog.Format(msgs.locale, "agentModel", nil)
+}
+
+// AgentAPIKey says "API key"
+// in the language the app shows.
+func AgentAPIKey() string { return In(i18n.Locale()).AgentAPIKey() }
+
+// AgentAPIKey says "API key"
+// in the language of msgs.
+func (msgs Messages) AgentAPIKey() string {
+	return Catalog.Format(msgs.locale, "agentAPIKey", nil)
+}
+
+// AgentAPIKeyHint says "Stored in the system credential store, not settings.json."
+// in the language the app shows.
+func AgentAPIKeyHint() string { return In(i18n.Locale()).AgentAPIKeyHint() }
+
+// AgentAPIKeyHint says "Stored in the system credential store, not settings.json."
+// in the language of msgs.
+func (msgs Messages) AgentAPIKeyHint() string {
+	return Catalog.Format(msgs.locale, "agentAPIKeyHint", nil)
+}
+
 // ErrAgentNotFound says "No SSH agent at {addr}: {error}"
 // in the language the app shows.
 func ErrAgentNotFound(addr string, error string) string {

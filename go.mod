@@ -4,6 +4,7 @@ go 1.27.3
 
 require (
 	github.com/egoist/mygo v0.8.1
+	github.com/egoist/mygo/plugins/terminal/inline v0.0.0
 	github.com/lionsoul2014/ip2region/binding/golang v0.0.0-20261028042204-6a276cc7c4f9
 	github.com/pkg/sftp v1.13.12
 	github.com/tdewolff/font v0.0.0-20261010204837-88a7f6b56918
@@ -22,5 +23,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.8.16 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 )
+
+replace github.com/egoist/mygo/plugins/terminal/inline => ./third_party/terminal
 
 tool github.com/egoist/mygo/cmd/mygo

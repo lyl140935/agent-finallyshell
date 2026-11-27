@@ -11,7 +11,7 @@ import (
 	"finallyshell/internal/icons"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/crypto/ssh"
 )
@@ -112,6 +112,9 @@ func (a *App) startPane(s *Session, p *pane, spec shellSpec) {
 
 // end ends p's shell and its follower, keeping its place in the tree.
 func (p *pane) end() {
+	p.assistant.stop()
+	p.assistant = agentSession{request: p.assistant.request}
+	p.failure.reset()
 	if p.stop != nil {
 		p.stop()
 		p.stop = nil
@@ -138,6 +141,8 @@ func (a *App) paneExited(s *Session, p *pane) {
 	default:
 		return // a terminal opened since, in its place
 	}
+	p.assistant.stop()
+	p.failure.reset()
 	switch {
 	case s.isLocal() && s.split():
 		a.closePane(s, p)
@@ -591,19 +596,36 @@ func (a *App) paneTerminal(c *ui.Context, s *Session, p *pane) {
 	if p == nil || p.term == nil {
 		return
 	}
-	view := terminal.View(c, p.term).Fill()
 	focused := p == s.panes.focus
-	if focused {
-		view.AutoFocus()
-		if s.panes.refocus {
-			view.Focus()
-			s.panes.refocus = false
+	connected := s.status == statusConnected
+	agent := connected && p.assistant.on
+	p.flushAgentTranscript()
+	a.syncAgentTerminal(p, connected)
+	ui.Column(c.Key(p.id)).Fill().Children(func() {
+		ui.Box(c.Key("live-terminal")).FillWidth().Grow(1).MinHeight(0).Clip().Children(func() {
+			view := terminal.View(c, p.term).Fill()
+			if focused && !(agent && p.assistant.editing) {
+				view.AutoFocus()
+				if s.panes.refocus {
+					view.Focus()
+					s.panes.refocus = false
+				}
+			}
+			if agent {
+				a.agentInlineSlot(c, s, p)
+			} else {
+				p.assistant.slotRows, p.assistant.slotKind = 0, ""
+				p.term.SetInlineSlot(0)
+			}
+			a.findBar(c, p, view)
+			if focused && !agent {
+				a.barFocus(s, view)
+			}
+		})
+		if connected && p.failure.message != "" {
+			a.shellFailureRow(c, s, p)
 		}
-	}
-	a.findBar(c, p, view)
-	if focused {
-		a.barFocus(s, view)
-	}
+	})
 }
 
 // paneMenu is the panes' part of the menu of s's row, and the menu of

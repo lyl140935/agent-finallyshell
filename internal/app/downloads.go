@@ -207,7 +207,8 @@ func (a *App) downloadsBody(c *ui.Context) {
 				a.transferRow(c.Key(t.id), t)
 			}
 		})
-		ui.Row(c).Padding(6, 10).Gap(8).AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(theme.Border).Children(func() {
+		ui.Row(c).Padding(8, 12).Gap(8).AlignItems(ui.Center).Background(colors.sidebar).
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
 			if n := q.active(); n > 0 {
 				widgets.Muted(c, locales.TransfersUnderWay(n)).FontSize(12)
 			}
@@ -223,7 +224,8 @@ func (a *App) downloadsBody(c *ui.Context) {
 // shortened in the middle to fit, to change and to open.
 func (a *App) downloadFolderLine(c *ui.Context) {
 	dir := a.downloadDir()
-	ui.Row(c).Padding(8, 10).Gap(6).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(theme.Border).Children(func() {
+	ui.Row(c).Padding(9, 12).Gap(6).AlignItems(ui.Center).Background(colors.sidebar).
+		BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
 		ui.Icon(c, icons.Get("folder")).FontSize(14).TextColor(folderColor).Shrink(0)
 		widgets.MiddleText(c, dir, 12.5, 0).Tooltip(dir)
 		if smallButton(c, locales.ChangeFolder()).Disabled(a.transfers.popover.choosing).Clicked() {

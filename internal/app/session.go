@@ -15,7 +15,7 @@ import (
 	"finallyshell/internal/termenc"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
@@ -281,6 +281,7 @@ func (a *App) openPaneShell(s *Session, p *pane, client *ssh.Client, spec shellS
 	topts.Conn = termenc.Wrap(shell, spec.enc)
 	keys := keySequences(spec.bs, spec.del, func() *terminal.Terminal { return p.term })
 	topts.OnKey = func(mods ui.Modifiers, key ui.Key) bool {
+		a.watchShellKey(p, mods, key)
 		p.shellKey(mods, key) // for the file panel to follow a cd, and the tab its agent
 		return keys != nil && keys(mods, key)
 	}

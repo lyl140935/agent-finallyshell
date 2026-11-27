@@ -7,7 +7,7 @@ import (
 	"finallyshell/internal/config"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -513,6 +513,13 @@ func (a *App) shortcuts(c *ui.Context) {
 	cur := a.current()
 	split := cur != nil && cur.split() && !cur.isPanelTab()
 	switch {
+	case a.terminalLive() && c.Shortcut(ui.Ctrl|ui.Shift, ui.KeyI):
+		a.setAgentMode(cur, !cur.pane().assistant.on)
+	case a.terminalLive() && cur.pane().assistant.pending() != nil && c.Shortcut(ui.Ctrl, ui.KeyEnter):
+		p := cur.pane()
+		if _, visible := p.term.InlineSlotRect(); visible && !p.find.open && len(p.assistant.transcriptQueue) == 0 {
+			a.runAgentCommand(cur, p, p.assistant.pending())
+		}
 	case pressed(scManager):
 		a.openManager()
 	case pressed(scNewTab):
@@ -528,7 +535,7 @@ func (a *App) shortcuts(c *ui.Context) {
 	case pressed(scFullScreen) && (a.fullScreen.on || !a.current().isPanelTab()):
 		// A panel row has no terminal to show alone; it leaves full screen.
 		a.setFullScreen(!a.fullScreen.on)
-	case a.commandBarOn() && pressed(scFocusBar):
+	case a.commandBarOn() && a.terminalLive() && !cur.pane().assistant.on && pressed(scFocusBar):
 		a.toggleBarFocus()
 	case pressed(scLeftPanel):
 		a.switchLeftPanel()

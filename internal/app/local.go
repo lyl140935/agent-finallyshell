@@ -8,7 +8,7 @@ import (
 	"finallyshell/internal/widgets"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -117,8 +117,16 @@ func (a *App) openLocalPane(s *Session, p *pane) (*terminal.Terminal, error) {
 	if err != nil {
 		return nil, &localStartError{program: a.settings.LocalShell, err: err}
 	}
+	p.localProgram = ""
+	if len(cmd) != 0 {
+		p.localProgram = cmd[0]
+	}
 	opts := a.terminalOptions(nil)
 	opts.Command = cmd
+	opts.OnKey = func(mods ui.Modifiers, key ui.Key) bool {
+		a.watchShellKey(p, mods, key)
+		return false
+	}
 	var term *terminal.Terminal
 	opts.OnTitle = func(title string) {
 		a.post(func() {
@@ -158,14 +166,21 @@ func (s *Session) target() string {
 // under the name says the state.
 func sessionMark(c *ui.Context, s *Session, active bool) {
 	if !s.isLocal() {
-		widgets.StatusDot(c, s.statusColor(theme))
+		dotColor := s.statusColor(theme)
+		if active {
+			ui.Box(c).Size(10, 10).Center().Radius(5).Background(theme.AccentText.Alpha(0.32)).Shrink(0).Children(func() {
+				ui.Box(c).Size(6, 6).Radius(3).Background(dotColor)
+			})
+			return
+		}
+		widgets.StatusDot(c, dotColor)
 		return
 	}
 	color := s.statusColor(theme)
 	if active {
 		color = theme.AccentText
 	}
-	ui.Box(c).Size(8, 8).Center().Shrink(0).Children(func() {
+	ui.Box(c).Size(10, 10).Center().Shrink(0).Children(func() {
 		ui.Icon(c, icons.Get("laptop")).FontSize(13).TextColor(color)
 	})
 }

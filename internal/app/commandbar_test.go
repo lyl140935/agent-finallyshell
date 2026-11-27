@@ -13,7 +13,7 @@ import (
 	"finallyshell/internal/sshtest"
 	"finallyshell/locales"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 	"github.com/egoist/mygo/ui"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"

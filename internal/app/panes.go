@@ -7,7 +7,7 @@ import (
 
 	"finallyshell/internal/monitor"
 
-	"github.com/egoist/mygo/plugins/terminal"
+	"github.com/egoist/mygo/plugins/terminal/inline"
 )
 
 // A session's terminal splits into panes, as a tab of a terminal app
@@ -55,11 +55,14 @@ var nextPaneID atomic.Int64
 
 // pane is one terminal of a session.
 type pane struct {
-	id    int64
-	term  *terminal.Terminal // nil until its shell opens, and once disconnected
-	find  findState          // the find bar over its terminal
-	shell shellDirState      // its shell's folder and foreground program
-	title string             // the title a local terminal's program set
+	id           int64
+	term         *terminal.Terminal // nil until its shell opens, and once disconnected
+	find         findState          // the find bar over its terminal
+	shell        shellDirState      // its shell's folder and foreground program
+	title        string             // the title a local terminal's program set
+	assistant    agentSession
+	failure      shellFailure
+	localProgram string
 	// stop ends its shell's follower: nil while none runs.
 	stop context.CancelFunc
 	// pick is which of the connection's shells this pane's is, as its

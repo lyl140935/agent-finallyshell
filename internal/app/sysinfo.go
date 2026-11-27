@@ -110,7 +110,7 @@ func (a *App) sysInfoButton(c *ui.Context, s *Session) {
 		a.closeSysInfo()
 	}
 	enabled := s != nil && s.status == statusConnected
-	b := ui.Button(c, locales.SystemInfo()).FontSize(12).Padding(2, 10).AlignSelf(ui.Start).Disabled(!enabled)
+	b := ui.Button(c, locales.SystemInfo()).FontSize(12).Padding(3, 10).FillWidth().Disabled(!enabled)
 	if b.Clicked() && enabled {
 		if p.open {
 			a.closeSysInfo()
@@ -126,42 +126,55 @@ func (a *App) sysInfoButton(c *ui.Context, s *Session) {
 
 func (a *App) sysInfoBody(c *ui.Context) {
 	p := &a.sysInfo
-	ui.Column(c).Width(400).Padding(8, 10, 10, 10).Gap(4).Children(func() {
-		ui.Row(c).Gap(6).Margin(0, 0, 4, 0).Children(func() {
-			ui.Text(c, locales.SystemInfo()).Bold().Grow(1)
+	ui.Column(c).Width(420).Padding(10, 12, 12, 12).Gap(6).Children(func() {
+		ui.Row(c).Gap(8).Padding(0, 0, 8, 0).AlignItems(ui.Center).
+			BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
+			ui.Icon(c, icons.Get("server")).FontSize(14).TextColor(theme.Accent).Shrink(0)
+			ui.Text(c, locales.SystemInfo()).FontSize(14).Bold().Grow(1)
 			ready := !p.off && !p.loading && p.err == nil && p.s != nil && p.s.status == statusConnected
-			cp := ui.Button(c, "").FontSize(12).Padding(2, 8).Disabled(!ready).Children(func() {
+			copied := a.isCopied(c, "sysinfo")
+			cp := ui.Button(c, "").FontSize(12).Padding(3, 9).Disabled(!ready).Children(func() {
 				ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icons.Get("copy")).FontSize(12)
-					ui.Text(c, locales.Copy()).FontSize(12)
+					if copied {
+						ui.Icon(c, icons.Get("check")).FontSize(12).TextColor(theme.Success)
+						ui.Text(c, locales.Copy()).FontSize(12).TextColor(theme.Success)
+					} else {
+						ui.Icon(c, icons.Get("copy")).FontSize(12)
+						ui.Text(c, locales.Copy()).FontSize(12)
+					}
 				})
 			}).Label(locales.Copy())
 			if cp.Clicked() && ready {
 				c.WriteClipboard(sysInfoSummary(p.info))
+				a.markCopied(c, "sysinfo")
 			}
 		})
 		switch {
 		case p.off:
-			widgets.Muted(c, locales.SysInfoOff())
+			widgets.Muted(c, locales.SysInfoOff()).PaddingY(4)
 		case p.loading:
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(6, 0).Children(func() {
+			ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(8, 0).Children(func() {
 				ui.Spinner(c).Label(locales.ReadingServerInfo())
 				widgets.Muted(c, locales.ReadingServerInfo())
 			})
 		case p.err != nil:
-			ui.Text(c, locales.SysInfoFailed(describeSysInfoError(p.err))).TextColor(theme.Danger)
+			ui.Text(c, locales.SysInfoFailed(describeSysInfoError(p.err))).TextColor(theme.Danger).PaddingY(4)
 			if p.s != nil && p.s.status == statusConnected && ui.Button(c, locales.Retry()).AlignSelf(ui.Start).Clicked() {
 				a.openSysInfo(p.s)
 			}
 		case p.s == nil || p.s.status != statusConnected:
-			widgets.Muted(c, locales.NotConnected())
+			widgets.Muted(c, locales.NotConnected()).PaddingY(4)
 		default:
 			for i, r := range sysInfoRows(p.info) {
-				ui.Row(c.Key(i)).Gap(10).AlignItems(ui.Start).Children(func() {
-					widgets.Muted(c, r.label).Width(86).Shrink(0)
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+				row := ui.Row(c.Key(i)).Gap(10).Padding(4, 2).AlignItems(ui.Start)
+				if i > 0 {
+					row.BorderWidth(1, 0, 0, 0).BorderColor(colors.rowLine)
+				}
+				row.Children(func() {
+					widgets.Muted(c, r.label).FontSize(12).Width(86).Shrink(0)
+					ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 						for j, v := range r.values {
-							ui.Text(c.Key(j), v).Selectable()
+							ui.Text(c.Key(j), v).FontSize(12.5).Selectable()
 						}
 					})
 				})

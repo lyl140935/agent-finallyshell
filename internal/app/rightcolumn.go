@@ -91,7 +91,7 @@ func (a *App) rightColumn(c *ui.Context, top, bottom func()) {
 func (a *App) hiddenPanelStrip(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).FillHeight().Shrink(0).PaddingY(t.Space(1)).PaddingX(2).AlignItems(ui.Center).
-		Background(theme.Background).BorderColor(colors.line).BorderWidth(0, 0, 0, 1).
+		Background(colors.sidebar).BorderColor(colors.line).BorderWidth(0, 0, 0, 1).
 		ContextMenu(a.bottomPanelMenu).Children(func() {
 		a.bottomPanelButton(c)
 	})

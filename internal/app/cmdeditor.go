@@ -214,7 +214,8 @@ func (a *App) cmdEditorPane(c *ui.Context, s *Session, live bool) {
 	code.Placeholder = locales.CmdEditorPlaceholder()
 	buf := code.Buffer
 	ui.Column(c.Key("command-editor")).Fill().Background(theme.Background).Children(func() {
-		ui.Row(c).Padding(6, 8).Gap(8).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
+		ui.Row(c).Padding(6, 10).Gap(8).AlignItems(ui.Center).Background(colors.sidebar).
+			BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
 			ui.Text(c, locales.CmdEditor()).Bold().SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 			ui.Spacer(c)
 			if ui.Button(c, locales.CmdEditorSaveAs()).Shrink(0).Disabled(buf.Len() == 0).Clicked() {
@@ -236,7 +237,8 @@ func (a *App) cmdEditorPane(c *ui.Context, s *Session, live bool) {
 			a.cmdKeysToTerminal()
 		}
 		// Narrow, Send to and Send wrap to a row of their own, at its end.
-		ui.Row(c).Padding(6, 8).Gap(8).Wrap().AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
+		ui.Row(c).Padding(6, 10).Gap(8).Wrap().AlignItems(ui.Center).Background(colors.sidebar).
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
 			a.cmdEditorOptions(c)
 			ui.Row(c).Grow(1).Gap(8).Wrap().Justify(ui.End).AlignItems(ui.Center).Children(func() {
 				a.quickTarget(c, "editor")

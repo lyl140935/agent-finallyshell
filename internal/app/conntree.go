@@ -164,7 +164,7 @@ func (a *App) leftPanelHeader(c *ui.Context) {
 // little narrower than the others, so that the page switch keeps its
 // labels beside three of them in a sidebar of the default width.
 func headerButton(c *ui.Context, icon, label string) ui.Element {
-	return widgets.IconButton(c, icon, label).Width(20)
+	return widgets.IconButton(c, icon, label).Size(22, 24)
 }
 
 // leftPageSwitch is the switch between the pages, a segmented control
@@ -173,21 +173,29 @@ func headerButton(c *ui.Context, icon, label string) ui.Element {
 func leftPageSwitch(c *ui.Context, page *int, labels ...string) ui.Element {
 	parts := ui.SegmentedBase(c, page, len(labels))
 	track := parts.Track.Label(locales.LeftPanelPages()).MinWidth(0).Shrink(1).
-		AlignItems(ui.Stretch).Padding(theme.Space(0.5)).Gap(theme.Space(0.5)).
-		Radius(theme.Radius).Background(theme.Surface).Border(1, theme.Border)
+		AlignItems(ui.Stretch).Padding(2).Gap(2).
+		Radius(7).Background(colors.pill).Border(1, colors.cardBorder)
 	track.Children(func() {
 		for i, label := range labels {
-			s := parts.Segment(i).MinWidth(0).Shrink(1).Padding(theme.Space(1), theme.Space(2)).
-				Radius(max(theme.Radius-theme.Space(0.5), 0)).TextColor(theme.Text)
+			active := i == *page
+			s := parts.Segment(i).MinWidth(0).Shrink(1).Padding(3, 7).
+				Radius(5).Cursor(ui.CursorPointer)
 			switch {
-			case i == *page && theme.Dark:
-				s.Background(theme.SurfacePressed).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.12))
-			case i == *page:
-				s.Background(theme.Background).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.12))
+			case active && theme.Dark:
+				s.Background(colors.card).TextColor(theme.Text).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.25))
+			case active:
+				s.Background(colors.card).TextColor(theme.Text).Shadow(0, 1, 2, 0, ui.RGBA(15, 23, 42, 0.1))
 			case s.Hovered():
-				s.Background(theme.SurfaceHover)
+				s.Background(theme.Text.Alpha(0.05)).TextColor(theme.Text)
+			default:
+				s.TextColor(theme.TextMuted)
 			}
-			s.Children(func() { ui.Text(c, label).FontSize(12).SingleLine().MinWidth(0) })
+			s.Children(func() {
+				t := ui.Text(c, label).FontSize(12).SingleLine().MinWidth(0)
+				if active {
+					t.Bold()
+				}
+			})
 		}
 	})
 	return track
@@ -267,13 +275,16 @@ func (a *App) connTreeRow(c *ui.Context, m *managerState, it managerItem, r ui.O
 		}
 		into = f.ID
 	}
+	chosen := m.isChosen(it)
 	color, muted := theme.Text, theme.TextMuted
-	if m.isChosen(it) {
+	if chosen {
 		color, muted = theme.AccentText, theme.AccentText.Alpha(0.75)
 	}
-	row := ui.Row(c).Grow(1).MinWidth(0).AlignSelf(ui.Stretch).Gap(5).AlignItems(ui.Center).Padding(4, 8, 4, 4).Radius(4)
+	row := ui.Row(c).Grow(1).MinWidth(0).AlignSelf(ui.Stretch).Gap(5).AlignItems(ui.Center).Padding(4, 8, 4, 4).Radius(5)
 	if it == m.over {
 		row.Background(theme.Accent.Alpha(0.14))
+	} else if !chosen && row.Hovered() {
+		row.Background(theme.Text.Alpha(0.05))
 	}
 	drop(row, it, into)
 	// A list choosing one row does not choose it on a right-click: the

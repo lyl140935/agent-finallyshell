@@ -195,9 +195,9 @@ func (a *App) tunnelCell(c *ui.Context, s *Session, run *tunnelRun, col int, con
 		if run.fwd != nil {
 			addr = run.fwd.Addr().String()
 		}
-		ui.Text(c, addr).SingleLine()
+		ui.Text(c, addr).Font("monospace").FontSize(12).SingleLine()
 	case 2:
-		ui.Text(c, tunnelTarget(t)).SingleLine()
+		ui.Text(c, tunnelTarget(t)).Font("monospace").FontSize(12).SingleLine()
 	case 3:
 		ui.Column(c).Gap(2).MinWidth(0).Children(func() {
 			color, text := theme.TextMuted, locales.TunnelStopped()

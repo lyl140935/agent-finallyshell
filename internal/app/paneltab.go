@@ -146,8 +146,11 @@ func listLabel(s *Session) string {
 // under its session's, one line with its tab's icon and name. It reports
 // whether the user closed it.
 func (a *App) panelRow(c *ui.Context, p *Session, active bool) (closed bool) {
-	row := ui.Row(c).Gap(8).Padding(5, 4, 5, 8+panelIndent).Radius(5).AlignItems(ui.Center).Tooltip(panelLabel(p))
+	row := ui.Row(c).Gap(8).Padding(5, 6, 5, 9+panelIndent).Radius(6).AlignItems(ui.Center).Tooltip(panelLabel(p))
 	hovered := row.Hovered()
+	if !active && hovered {
+		row.Background(theme.Text.Alpha(0.05))
+	}
 	row.ContextMenu(func(m *ui.Menu) {
 		if m.Item(locales.BackToTerminal()).Chosen() {
 			a.backToTerminal(p)
@@ -162,12 +165,21 @@ func (a *App) panelRow(c *ui.Context, p *Session, active bool) (closed bool) {
 		if p.panelTab >= 0 && p.panelTab < len(panelTabIcons) {
 			icon = panelTabIcons[p.panelTab]
 		}
-		ui.Icon(c, icons.Get(icon)).FontSize(14).Shrink(0)
-		name := ui.Text(c, panelTabName(p)).SingleLine().Grow(1).MinWidth(0)
+		iconColor := theme.TextMuted
+		if active {
+			iconColor = theme.AccentText.Alpha(0.9)
+		}
+		ui.Icon(c, icons.Get(icon)).FontSize(14).TextColor(iconColor).Shrink(0)
+		name := ui.Text(c, panelTabName(p)).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
 		if active {
 			name.Bold()
 		}
-		closeBtn := widgets.IconButton(c, "x", locales.Close()).Size(20, 20)
+		var closeBtn ui.Element
+		if active {
+			closeBtn = widgets.IconButtonOnAccent(c, "x", locales.Close()).Size(20, 20)
+		} else {
+			closeBtn = widgets.IconButton(c, "x", locales.Close()).Size(20, 20)
+		}
 		if !hovered && !active {
 			closeBtn.Invisible()
 		}

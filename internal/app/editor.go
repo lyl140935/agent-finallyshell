@@ -316,7 +316,8 @@ func (a *App) editorView(c *ui.Context) {
 	}
 	ui.Column(c).Fill().Children(func() {
 		widgets.NavPages(c, &ed.nav, pages).Grow(1).MinHeight(0)
-		ui.Row(c).Gap(8).Padding(10, 16).AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(theme.Border).Children(func() {
+		ui.Row(c).Gap(8).Padding(10, 16).AlignItems(ui.Center).Background(colors.sidebar).
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
 			if ed.saveErr != nil {
 				ui.Text(c, ed.saveErr()).TextColor(theme.Danger).Grow(1).MinWidth(0)
 			} else {

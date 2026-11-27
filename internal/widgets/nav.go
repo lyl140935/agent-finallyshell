@@ -29,7 +29,7 @@ type NavState struct {
 }
 
 // NavWidth is the width of the tree of NavPages, in DIPs.
-const NavWidth = 168
+const NavWidth = 176
 
 // NavPages is a window of pages, as a preferences window's: a tree of
 // their titles on the left, the page chosen on the right, under its
@@ -60,13 +60,13 @@ func NavPages(c *ui.Context, s *NavState, pages []NavPage) ui.Element {
 	s.tree.List.Selected = &s.row
 
 	t := c.Theme()
-	return ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {
+	return ui.Row(c).Fill().AlignItems(ui.Stretch).Background(t.Background).Children(func() {
 		ui.Outline(c, &s.tree, roots, func(id string) []string {
 			return children[id]
 		}, func(id string) {
 			ui.Text(c, byID[id].Title()).SingleLine()
-		}).Width(NavWidth).Shrink(0).Padding(6, 4).
-			BorderWidth(0, 1, 0, 0).BorderColor(t.Border)
+		}).Width(NavWidth).Shrink(0).Padding(8, 6).
+			Background(t.Surface).BorderWidth(0, 1, 0, 0).BorderColor(t.Border)
 		if s.row >= 0 && s.row < s.tree.Rows() {
 			s.Page = s.tree.Item(s.row)
 		}
@@ -75,9 +75,12 @@ func NavPages(c *ui.Context, s *NavState, pages []NavPage) ui.Element {
 			if page == nil {
 				return
 			}
-			ui.Text(c, page.Title()).FontSize(15).Bold().Padding(14, 18, 8, 18)
+			ui.Row(c).Padding(14, 20, 10, 20).AlignItems(ui.Center).
+				BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+				ui.Text(c, page.Title()).FontSize(15.5).Bold()
+			})
 			ui.Scroll(c).Grow(1).Children(func() {
-				ui.Column(c).Padding(4, 18, 14, 18).Gap(10).Children(func() {
+				ui.Column(c).Padding(12, 20, 18, 20).Gap(12).Children(func() {
 					if page.View != nil {
 						page.View(c)
 					}

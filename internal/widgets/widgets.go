@@ -17,20 +17,38 @@ func IconButton(c *ui.Context, icon, label string) ui.Element {
 	return IconButtonBadge(c, icon, label, 0)
 }
 
+// IconButtonOnAccent is an IconButton styled for contrast over an accent
+// surface (such as the selected row of a list).
+func IconButtonOnAccent(c *ui.Context, icon, label string) ui.Element {
+	t := c.Theme()
+	b := ui.Box(c.Key(icon+"|"+label)).Size(22, 22).Center().Radius(5).
+		Role(ui.RoleButton).Label(label).Tooltip(label).Cursor(ui.CursorPointer).Shrink(0)
+	color := t.AccentText.Alpha(0.82)
+	if b.Hovered() {
+		b.Background(t.AccentText.Alpha(0.18))
+		color = t.AccentText
+	}
+	b.Children(func() {
+		ui.Icon(c, icons.Get(icon)).FontSize(14).TextColor(color)
+	})
+	return b
+}
+
 // ToggleIconButton is an IconButton that stays pressed while on, as a
 // toggle button: tinted with the accent then. Ask Clicked on what it
 // returns, and flip the value.
 func ToggleIconButton(c *ui.Context, icon, label string, on bool) ui.Element {
 	t := c.Theme()
-	b := ui.Box(c.Key(icon+"|"+label)).Size(24, 24).Center().Radius(5).
-		Role(ui.RoleToggleButton).Checked(on).Label(label).Tooltip(label).Shrink(0)
+	b := ui.Box(c.Key(icon+"|"+label)).Size(26, 26).Center().Radius(6).
+		Role(ui.RoleToggleButton).Checked(on).Label(label).Tooltip(label).Cursor(ui.CursorPointer).Shrink(0)
 	color := t.TextMuted
 	switch {
 	case on:
-		b.Background(t.Accent.Alpha(0.16))
+		b.Background(t.Accent.Alpha(0.15)).Border(1, t.Accent.Alpha(0.28))
 		color = t.Accent
 	case b.Hovered():
 		b.Background(t.Text.Alpha(0.07))
+		color = t.Text
 	}
 	b.Children(func() {
 		ui.Icon(c, icons.Get(icon)).FontSize(15).TextColor(color)
@@ -41,20 +59,23 @@ func ToggleIconButton(c *ui.Context, icon, label string, on bool) ui.Element {
 // IconButtonBadge is an IconButton with count in a small badge at its
 // top right corner, none for 0.
 func IconButtonBadge(c *ui.Context, icon, label string, count int) ui.Element {
-	b := ui.Box(c.Key(icon+"|"+label)).Size(24, 24).Center().Radius(5).
-		Role(ui.RoleButton).Label(label).Tooltip(label).Shrink(0)
+	t := c.Theme()
+	b := ui.Box(c.Key(icon+"|"+label)).Size(26, 26).Center().Radius(6).
+		Role(ui.RoleButton).Label(label).Tooltip(label).Cursor(ui.CursorPointer).Shrink(0)
+	color := t.TextMuted
 	if b.Hovered() {
-		b.Background(c.Theme().Text.Alpha(0.07))
+		b.Background(t.Text.Alpha(0.07))
+		color = t.Text
 	}
 	b.Children(func() {
-		ui.Icon(c, icons.Get(icon)).FontSize(15).TextColor(c.Theme().TextMuted)
+		ui.Icon(c, icons.Get(icon)).FontSize(15).TextColor(color)
 		if count > 0 {
 			text := strconv.Itoa(count)
 			if count > 99 {
 				text = "99+"
 			}
-			ui.Text(c, text).FontSize(9).Bold().TextColor(c.Theme().AccentText).Background(c.Theme().Accent).
-				MinWidth(13).Height(13).Radius(6.5).PaddingX(3).TextAlign(ui.Center).
+			ui.Text(c, text).FontSize(9).Bold().TextColor(t.AccentText).Background(t.Accent).
+				MinWidth(14).Height(14).Radius(7).PaddingX(3).TextAlign(ui.Center).
 				Absolute().Top(-3).Right(-4).ZIndex(1).AccessHidden(true)
 		}
 	})
@@ -67,33 +88,38 @@ func Muted(c *ui.Context, s string) ui.Element {
 }
 
 // chartColors are the colors of the bars and charts around what they
-// show, for the window's theme: the track and the outline of a bar, and
-// the outline of a chart, which is filled with the theme's background.
-func chartColors(t *ui.Theme) (track, barBorder, chartBorder ui.Color) {
+// show, for the window's theme: the track, the card surface, the outline
+// and faint horizontal guide lines.
+func chartColors(t *ui.Theme) (track, surface, border, grid ui.Color) {
 	if t.Dark {
-		return ui.Hex("#2a2a2f"), ui.Hex("#3f3f46"), ui.Hex("#2e2e33")
+		return ui.Hex("#252933"), ui.Hex("#1c2028"), ui.Hex("#2c313d"), ui.RGBA(255, 255, 255, 0.05)
 	}
-	return ui.Hex("#e5e7eb"), ui.Hex("#d1d5db"), ui.Hex("#e5e7eb")
+	return ui.Hex("#edf1f7"), ui.Hex("#ffffff"), ui.Hex("#e2e7f0"), ui.RGBA(15, 23, 42, 0.055)
 }
 
 // UsageBar is a labeled bar filled to frac, from 0 to 1, with text over
 // it, as FinalShell's CPU and memory bars.
 func UsageBar(c *ui.Context, label string, frac float64, text string, fill ui.Color) {
 	frac = math.Max(0, math.Min(1, frac))
-	track, border, _ := chartColors(c.Theme())
-	ui.Row(c).Gap(6).Children(func() {
-		ui.Text(c, label).Width(34).Shrink(0).SingleLine()
-		ui.Box(c).Grow(1).Height(18).Background(track).Border(1, border).Clip().Children(func() {
-			ui.Box(c).Absolute().Top(0).Left(0).Bottom(0).WidthPercent(float32(frac * 100)).Background(fill)
+	t := c.Theme()
+	track, _, border, _ := chartColors(t)
+	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, label).Width(34).FontSize(12).TextColor(t.TextMuted).Shrink(0).SingleLine()
+		ui.Box(c).Grow(1).Height(19).Radius(5).Background(track).Border(1, border).Clip().Children(func() {
+			if frac > 0 {
+				ui.Box(c).Absolute().Top(0).Left(0).Bottom(0).WidthPercent(float32(frac * 100)).
+					Radius(4).Background(fill)
+			}
 			ui.Row(c).Fill().PaddingX(6).AlignItems(ui.Center).ZIndex(1).Children(func() {
-				ui.Text(c, text).FontSize(12).SingleLine()
+				ui.Text(c, text).FontSize(11.5).SingleLine()
 			})
 		})
 	})
 }
 
-// Sparkline draws series as bars side by side, the newest on the right,
-// in a box room for n samples wide, labeled with the largest value.
+// Sparkline draws series as rounded bars side by side, the newest on the
+// right, in a rounded card room for n samples wide, with subtle guide
+// lines and a peak badge.
 func Sparkline(c *ui.Context, n int, series [][]float64, colors []ui.Color, format func(float64) string) {
 	peak := 0.0
 	for _, s := range series {
@@ -102,41 +128,57 @@ func Sparkline(c *ui.Context, n int, series [][]float64, colors []ui.Color, form
 		}
 	}
 	t := c.Theme()
-	_, _, border := chartColors(t)
-	ui.Box(c).Height(46).Background(t.Background).Border(1, border).Draw(func(p *ui.Painter, r ui.Rect) {
+	_, surface, border, grid := chartColors(t)
+	ui.Box(c).Height(44).Radius(6).Background(surface).Border(1, border).Clip().Draw(func(p *ui.Painter, r ui.Rect) {
+		// Subtle horizontal reference lines at 33% and 66%.
+		for _, f := range [...]float32{0.34, 0.67} {
+			y := r.Y + r.H*f
+			p.Line(r.X+1, y, r.X+r.W-1, y, 1, grid)
+		}
 		if peak <= 0 {
 			return
 		}
-		step := (r.W - 2) / float32(n)
+		padX := float32(3)
+		padBottom := float32(2)
+		innerW := r.W - 2*padX
+		innerH := r.H - 6
+		step := innerW / float32(n)
 		for si, s := range series {
 			for i, v := range s {
-				x := r.X + 1 + float32(n-len(s)+i)*step
-				h := float32(v/peak) * (r.H - 4)
-				w := max(step*0.6, 1)
+				if v <= 0 {
+					continue
+				}
+				x := r.X + padX + float32(n-len(s)+i)*step
+				h := max(float32(v/peak)*innerH, 1.5)
+				w := max(step*0.62, 1.5)
 				if len(series) > 1 {
-					w = max(step*0.4, 1)
+					w = max(step*0.42, 1.2)
 					x += float32(si) * step * 0.45
 				}
-				p.Fill(ui.Rect{X: x, Y: r.Y + r.H - 2 - h, W: w, H: h}, colors[si], 0)
+				bar := ui.Rect{X: x, Y: r.Y + r.H - padBottom - h, W: w, H: h}
+				rad := min(w/2, 1.5)
+				p.FillRadii(bar, [4]float32{rad, rad, 0, 0}, colors[si])
 			}
 		}
 	}).Children(func() {
-		ui.Text(c, format(peak)).FontSize(10).TextColor(t.TextMuted).Absolute().Top(1).Left(1).
-			Padding(0, 3).Radius(3).Background(t.Background.Alpha(0.85)).ZIndex(1)
+		ui.Text(c, format(peak)).FontSize(10).TextColor(t.TextMuted).Absolute().Top(3).Left(4).
+			Padding(0, 4).Radius(4).Background(surface.Alpha(0.88)).ZIndex(1)
 	})
 }
 
 // Field is a form row: a label, then what fn builds.
 func Field(c *ui.Context, label string, fn func()) {
-	ui.Row(c).Gap(10).Children(func() {
+	ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, label).Width(84).Shrink(0)
 		ui.Row(c).Grow(1).Gap(8).Children(fn)
 	})
 }
 
-// StatusDot is a small colored circle.
+// StatusDot is a small colored circle with a soft translucent outer ring.
 func StatusDot(c *ui.Context, color ui.Color) ui.Element {
-	return ui.Box(c).Size(8, 8).Radius(4).Background(color).Shrink(0)
+	return ui.Box(c).Size(10, 10).Center().Radius(5).Background(color.Alpha(0.2)).Shrink(0).Children(func() {
+		ui.Box(c).Size(6, 6).Radius(3).Background(color)
+	})
 }
 
 // MiddleEllipsis shortens s by its middle, with an ellipsis, to fit in

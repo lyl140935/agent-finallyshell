@@ -211,7 +211,8 @@ func (a *App) filePanel(c *ui.Context) {
 	}
 	f := &s.files
 	ui.Column(c.Key(s.ID)).Grow(1).Children(func() {
-		ui.Row(c).Padding(4, 8).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
+		ui.Row(c).Padding(5, 10).Gap(4).AlignItems(ui.Center).Background(theme.Background).
+			BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
 			if ui.TextInput(c, &f.pathEdit).Grow(1).Submitted() {
 				a.openDir(s, f.pathEdit)
 			}
@@ -240,7 +241,7 @@ func (a *App) filePanel(c *ui.Context) {
 			dl := widgets.IconButton(c, "download", locales.Download())
 			dl.ContextMenu(func(m *ui.Menu) { a.downloadMenuItems(m, s, f.chosenNames()) })
 			if len(names) == 0 {
-				dl.Opacity(0.4)
+				dl.Opacity(0.38)
 			}
 			if dl.Clicked() && len(names) > 0 {
 				a.download(s, names, "")
@@ -252,7 +253,9 @@ func (a *App) filePanel(c *ui.Context) {
 			a.downloadsButton(c)
 		})
 		if f.err != nil {
-			ui.Text(c, fileErrorText(f.err)).TextColor(theme.Danger).Padding(4, 10)
+			ui.Row(c).Padding(5, 10).Background(colors.dangerBanner).BorderWidth(0, 0, 1, 0).BorderColor(colors.line).Children(func() {
+				ui.Text(c, fileErrorText(f.err)).FontSize(12.5).TextColor(theme.Danger)
+			})
 		}
 		split := ui.Split(c, &a.treeWidth, func() { a.dirTree(c, s) }, func() { a.fileTable(c, s) }).SplitReset(defaultTreeWidth).Grow(1)
 		a.splitMoved(c, split, &a.treeWidth, treeLimits)
@@ -286,7 +289,7 @@ func (a *App) dirTree(c *ui.Context, s *Session) {
 		}
 		return subs
 	}, func(dir string) {
-		row := ui.Row(c).Gap(5).Grow(1).Radius(4)
+		row := ui.Row(c).Gap(6).Grow(1).Padding(2, 4).Radius(5).AlignItems(ui.Center)
 		a.dropZone(row, s, dir)
 		row.ContextMenu(func(m *ui.Menu) { a.treeMenu(c, m, s, dir) })
 		row.Children(func() {
@@ -294,12 +297,12 @@ func (a *App) dirTree(c *ui.Context, s *Session) {
 			// "/" is a folder like any other, not a workspace's root,
 			// which themes give an icon of its own.
 			a.fileIcon(c, name, true, f.tree.Open.Has(dir), false)
-			t := ui.Text(c, name).SingleLine()
+			t := ui.Text(c, name).SingleLine().Ellipsis("…")
 			if dir == f.cwd {
 				t.Bold()
 			}
 		})
-	}).Fill()
+	}).Fill().Background(colors.sidebar).Padding(4, 4)
 	if tree.Changed() {
 		if dir := f.tree.Item(f.treeRow); dir != "" && dir != f.cwd {
 			a.openDir(s, dir)

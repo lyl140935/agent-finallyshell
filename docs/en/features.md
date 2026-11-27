@@ -30,6 +30,7 @@ supported. [configuration.md](configuration.md) covers the files on disk;
   - [Keys and other behavior](#keys-and-other-behavior)
 - [Server monitor and system info](#server-monitor-and-system-info)
 - [Terminal](#terminal-section)
+  - [Shell and Agent modes](#shell-and-agent-modes)
   - [Find](#find)
   - [Full screen](#full-screen)
   - [Splits](#splits)
@@ -1048,6 +1049,24 @@ script that also runs on BusyBox. When tools such as `lscpu`, `nproc` or
 
 The top right is the terminal. When a session disconnects, the last screen
 stays, and a "Reconnect" bar appears at the top.
+
+### Shell and Agent modes
+
+Use the terminal header or Ctrl+Shift+I to switch modes in the focused
+pane. Both modes share the live terminal and its scrollback. In Agent mode,
+type at the terminal cursor and press Enter to submit a question. Review the
+proposed command or multiline script, then run it with the button or
+Ctrl+Enter, edit it, or reject it. Switching back to Shell resumes typing at
+the same prompt. Questions, replies and command results remain in terminal
+history and can be searched in either mode. New session resets the model's
+conversation and leaves that history available.
+Approved commands run in a separate process from the terminal's working
+directory when available. For SSH sessions, the host must allow exec
+channels. Directory and environment changes stay in that process.
+
+When Shell mode recognizes a command error, it offers to switch to Agent
+and analyze the error. Choosing that action sends the recent error output
+to the endpoint configured under **Options › AI agent**.
 
 ### Find
 

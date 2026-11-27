@@ -1,6 +1,7 @@
 package app
 
 import (
+	"finallyshell/internal/icons"
 	"finallyshell/locales"
 
 	"github.com/egoist/mygo/ui"
@@ -23,8 +24,11 @@ func (a *App) terminalArea(c *ui.Context) {
 			a.statusBanner(c, s)
 		}
 		if s.term() != nil {
+			if s.status == statusConnected {
+				a.terminalModeBar(c, s)
+			}
 			a.paneArea(c, s)
-			if a.commandBarOn() {
+			if !s.pane().assistant.on && a.commandBarOn() {
 				a.commandBar(c, s)
 			}
 			return
@@ -56,15 +60,25 @@ func (a *App) statusBanner(c *ui.Context, s *Session) {
 		return
 	}
 	bg := ui.Hex("#7f1d1d")
+	border := ui.Hex("#991b1b")
+	icon := "unplug"
 	if s.status == statusConnecting {
-		bg = ui.Hex("#713f12")
+		bg = ui.Hex("#78350f")
+		border = ui.Hex("#92400e")
+		icon = "refresh-cw"
 	}
-	ui.Row(c).Background(bg).Padding(6, 10).Gap(10).Children(func() {
+	ui.Row(c).Background(bg).BorderWidth(0, 0, 1, 0).BorderColor(border).
+		Padding(7, 12).Gap(10).AlignItems(ui.Center).Children(func() {
+		if s.status == statusConnecting {
+			ui.Spinner(c).FontSize(13).TextColor(ui.Hex("#fef3c7"))
+		} else {
+			ui.Icon(c, icons.Get(icon)).FontSize(14).TextColor(ui.Hex("#fecaca")).Shrink(0)
+		}
 		msg := s.statusText()
 		if s.err != nil {
 			msg = describeError(s.err)
 		}
-		ui.Text(c, msg).TextColor(ui.Hex("#fef2f2")).Grow(1).MinWidth(0)
+		ui.Text(c, msg).FontSize(12.5).TextColor(ui.Hex("#fef2f2")).Grow(1).MinWidth(0)
 		if s.status != statusConnecting && isAgentError(s.err) && ui.Button(c, locales.AgentSettings()).Clicked() {
 			a.openAgentSettings()
 		}

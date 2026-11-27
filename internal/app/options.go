@@ -32,6 +32,7 @@ const (
 	pageFiles      = "files"
 	pageFileIcons  = "files/icons"
 	pageNetwork    = "network"
+	pageAgent      = "agent"
 	pageSync       = "sync"
 )
 
@@ -99,6 +100,10 @@ var optionPages = []optionPage{
 		view: (*App).networkPage,
 	},
 	{
+		id: pageAgent, title: locales.OptionsAgent,
+		view: (*App).agentSettingsPage,
+	},
+	{
 		id: pageSync, title: locales.OptionsSync,
 		view: (*App).syncPage,
 	},
@@ -122,7 +127,8 @@ func (a *App) optionsView(c *ui.Context) {
 	}
 	ui.Column(c).Fill().Children(func() {
 		widgets.NavPages(c, &a.optionsNav, pages).Grow(1).MinHeight(0)
-		ui.Row(c).Padding(10, 14).Justify(ui.End).BorderWidth(1, 0, 0, 0).BorderColor(theme.Border).Children(func() {
+		ui.Row(c).Padding(10, 16).Justify(ui.End).Background(colors.sidebar).
+			BorderWidth(1, 0, 0, 0).BorderColor(colors.line).Children(func() {
 			if ui.PrimaryButton(c, locales.Done()).Clicked() {
 				a.closeWindow(WindowOptions)
 			}

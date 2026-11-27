@@ -232,6 +232,12 @@ type Settings struct {
 	// reads of the server that tell it (Options › Terminal).
 	NoAgentIcons bool `json:"noAgentIcons,omitempty"`
 
+	// AgentEndpoint is the OpenAI-compatible API base URL. AgentModel is
+	// the model sent to its chat completions endpoint. The API key lives
+	// in the system credential store.
+	AgentEndpoint string `json:"agentEndpoint,omitempty"`
+	AgentModel    string `json:"agentModel,omitempty"`
+
 	// Sync is the Sync page of the options: where connections and
 	// settings are synced, if anywhere (sync.go).
 	Sync SyncSettings `json:"sync,omitzero"`

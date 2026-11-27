@@ -44,7 +44,7 @@ func (a *App) findBar(c *ui.Context, p *pane, view ui.Element) {
 	before := f.match
 	var bar ui.Element
 	ui.Box(c.Key(f.opened)).Absolute().Top(0).Right(16).Width(460).MaxWidthPercent(92).ZIndex(2).
-		Radius(0, 0, 6, 6).Clip().Shadow(0, 2, 8, 0, ui.RGBA(0, 0, 0, 0.35)).Children(func() {
+		Radius(0, 0, 8, 8).Border(1, theme.Border).Clip().Shadow(0, 4, 14, 0, ui.RGBA(0, 0, 0, 0.32)).Children(func() {
 		bar = ui.FindBar(c, &f.open, &f.query, st.Total, &f.match)
 	})
 	moved := bar.Changed()

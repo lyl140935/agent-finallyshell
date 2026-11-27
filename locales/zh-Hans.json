@@ -979,5 +979,53 @@
   "errAgentNoAddress": "找不到 SSH Agent：没有设置 SSH_AUTH_SOCK，请在 选项 › 常规 里填写 agent 的地址",
   "errAgentNoKeys": "SSH Agent 里没有私钥（地址：{addr}）",
   "errAgentRefused": "服务器拒绝了 agent 里的所有私钥",
-  "errAgentSign": "SSH Agent 没有签名（被拒绝或出错）：{error}"
+  "agentSwitch": "切到 Agent",
+  "agentShellFailed": "让 AI 分析错误并切换到 Agent 模式",
+  "agentDismissFailure": "暂不提醒",
+  "agentSwitchHint": "Ctrl+Shift+I 切换 Shell / Agent",
+  "agentUnknownResult": "未获取到结果",
+  "agentExecDisabled": "请在主机设置中启用 exec 通道后再执行已批准的命令。",
+  "agentInvalidCommand": "请输入 Shell 命令或脚本，并移除不支持的控制字符。",
+  "optionsAgent": "AI 助手",
+  "agentModeShell": "Shell",
+  "agentModeAgent": "Agent",
+  "agentThinking": "AI 正在思考...",
+  "agentStop": "终止",
+  "agentSettingsMissing": "请先配置 Agent 端点、模型和 API Key。",
+  "agentRequestFailed": "Agent 请求失败：{error}",
+  "agentCommandApproval": "是否同意执行以下命令并查看输出?",
+  "agentExecute": "执行",
+  "agentEdit": "修改",
+  "agentEditDone": "完成",
+  "agentReject": "拒绝",
+  "agentExecuted": "已执行",
+  "agentExited": "命令退出，退出码 {code}",
+  "@agentExited": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "agentRejected": "已拒绝",
+  "agentNewSession": "开启新会话",
+  "agentPrompt": "询问 Agent",
+  "agentPromptPlaceholder": "输入命令或直接提问...",
+  "agentSend": "发送",
+  "agentStatusRunning": "正在执行命令...",
+  "agentRetry": "重试",
+  "agentRejectedContext": "我拒绝了这条命令。请解释更安全的替代方案，或不执行命令继续分析。",
+  "agentEndpoint": "OpenAI 兼容 API 端点",
+  "agentEndpointHint": "填写基础 URL，或以 /chat/completions 结尾的 URL。",
+  "agentModel": "模型",
+  "agentAPIKey": "API Key",
+  "agentAPIKeyHint": "保存在系统凭据存储中，不会写入 settings.json。",
+  "@agentRequestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errAgentSign": "SSH Agent 未能为登录签名（被拒绝或出错）：{error}"
 }

@@ -167,10 +167,7 @@ func (a *App) editorToolbar(c *ui.Context, t *editTab) {
 		button("replace", locales.EditorReplace(), ready, run(editor.FindReplace))
 		button("hash", locales.EditorGoToLine(), ready, run(editor.GoToLine))
 		sep()
-		wrap := widgets.IconButton(c, "wrap-text", locales.EditorSoftWrap())
-		if a.fe.wrap {
-			wrap.Background(theme.Accent.Alpha(0.14))
-		}
+		wrap := widgets.ToggleIconButton(c, "wrap-text", locales.EditorSoftWrap(), a.fe.wrap)
 		if wrap.Clicked() {
 			a.fe.wrap, a.fe.refocus = !a.fe.wrap, true
 		}

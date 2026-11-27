@@ -54,9 +54,10 @@ type Server struct {
 	// maxSessions refuses session channels past that many open on a
 	// connection, as OpenSSH's MaxSessions does: 0 for no limit.
 	maxSessions atomic.Int64
-	shells      []*shell    // the shells opened, in order, under mu
-	silent      atomic.Bool // keepalives go unanswered
-	hangExec    atomic.Bool // exec requests are accepted and never run
+	shells      []*shell                                                           // the shells opened, in order, under mu
+	silent      atomic.Bool                                                        // keepalives go unanswered
+	hangExec    atomic.Bool                                                        // exec requests are accepted and never run
+	exec        func(command, stdin string) (stdout, stderr string, status uint32) // under mu
 }
 
 // Start starts a server, which stops as the test ends, with every
@@ -168,6 +169,13 @@ func (s *Server) StopAnswering() { s.silent.Store(true) }
 // nothing: the command never prints, ends or exits, as a script stuck on
 // a stale mount. By default exec is refused.
 func (s *Server) HangExec() { s.hangExec.Store(true) }
+
+// HandleExec supplies a response to exec requests without running a shell.
+func (s *Server) HandleExec(fn func(command, stdin string) (stdout, stderr string, status uint32)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.exec = fn
+}
 
 // AcceptKey lets any user log in with the private key of key.
 func (s *Server) AcceptKey(key ssh.PublicKey) {
@@ -363,8 +371,26 @@ func (s *Server) session(nc ssh.NewChannel, closed func()) {
 					start(func() { s.serveSFTP(ch) })
 				}
 			case "exec":
-				hang := s.hangExec.Load() && !started
-				r.Reply(hang, nil)
+				var req struct{ Command string }
+				s.mu.Lock()
+				handle := s.exec
+				s.mu.Unlock()
+				respond := !started && handle != nil && ssh.Unmarshal(r.Payload, &req) == nil
+				hang := !started && s.hangExec.Load()
+				r.Reply(respond || hang, nil)
+				if respond {
+					start(func() {
+						defer ch.Close()
+						stdin, err := io.ReadAll(ch)
+						if err != nil {
+							return
+						}
+						stdout, stderr, status := handle(req.Command, string(stdin))
+						io.WriteString(ch, stdout)
+						io.WriteString(ch.Stderr(), stderr)
+						ch.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{status}))
+					})
+				}
 				started = started || hang
 			default: // env
 				r.Reply(false, nil)

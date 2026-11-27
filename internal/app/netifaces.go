@@ -116,17 +116,18 @@ func toggleIface(chosen []string, name string) []string {
 // netLabelButton is the label at the graph's top right as the button
 // that opens the interfaces' menu.
 func netLabelButton(c *ui.Context, label, tip string, menu func(m *ui.Menu)) ui.Element {
-	b := ui.ButtonBase(c).Label(locales.NetIfaces()).Gap(2).PaddingX(4).Radius(4).Shrink(1).MinWidth(0)
+	b := ui.ButtonBase(c).Label(locales.NetIfaces()).Gap(2).Padding(1, 6).Radius(5).
+		Cursor(ui.CursorPointer).Shrink(1).MinWidth(0)
 	if b.Hovered() {
-		b.Background(colors.line)
+		b.Background(colors.pill)
 	}
 	if tip == "" {
 		tip = label
 	}
 	b.Tooltip(tip)
 	b.Children(func() {
-		widgets.Muted(c, label).SingleLine().Shrink(1).MinWidth(0)
-		ui.Icon(c, icons.Get("chevron-down")).FontSize(12).Shrink(0).TextColor(c.Theme().TextMuted)
+		widgets.Muted(c, label).FontSize(11.5).SingleLine().Shrink(1).MinWidth(0)
+		ui.Icon(c, icons.Get("chevron-down")).FontSize(11).Shrink(0).TextColor(c.Theme().TextMuted)
 	})
 	b.PopoverMenuButton(menu, ui.PopoverMenuButtonOptions{At: ui.AnchorBottomEnd, Self: ui.AnchorTopEnd})
 	return b

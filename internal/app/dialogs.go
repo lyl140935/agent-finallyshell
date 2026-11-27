@@ -1,6 +1,7 @@
 package app
 
 import (
+	"finallyshell/internal/icons"
 	"finallyshell/internal/widgets"
 	"finallyshell/locales"
 
@@ -46,19 +47,31 @@ func (a *App) passwordView(c *ui.Context) {
 	if need == nil {
 		return
 	}
-	ui.Column(c).Width(380).Gap(12).Children(func() {
-		ui.Text(c, need.title()).FontSize(16).Bold()
-		ui.Column(c).Gap(2).Children(func() {
-			widgets.Muted(c, need.who)
-			if need.detail != "" {
-				widgets.Muted(c, need.detail).FontSize(12)
-			}
-			if need.via != "" {
-				widgets.Muted(c, locales.PasswordOnTheWay(need.via)).FontSize(12)
-			}
+	ui.Column(c).Width(400).Gap(12).Children(func() {
+		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+			ui.Box(c).Size(32, 32).Center().Radius(8).Background(theme.Accent.Alpha(0.12)).Shrink(0).Children(func() {
+				ui.Icon(c, icons.Get("key-round")).FontSize(16).TextColor(theme.Accent)
+			})
+			ui.Column(c).Gap(1).Grow(1).MinWidth(0).Children(func() {
+				ui.Text(c, need.title()).FontSize(15.5).Bold()
+				widgets.Muted(c, need.who).FontSize(12.5).SingleLine().Ellipsis("…")
+			})
 		})
+		if need.detail != "" || need.via != "" {
+			ui.Column(c).Gap(2).Padding(6, 10).Radius(6).Background(colors.note).Children(func() {
+				if need.detail != "" {
+					widgets.Muted(c, need.detail).FontSize(12)
+				}
+				if need.via != "" {
+					widgets.Muted(c, locales.PasswordOnTheWay(need.via)).FontSize(12)
+				}
+			})
+		}
 		if a.pwErr != nil {
-			ui.Text(c, describeError(a.pwErr)).TextColor(theme.Danger)
+			ui.Row(c).Gap(6).Padding(6, 10).Radius(6).Background(colors.dangerBanner).AlignItems(ui.Center).Children(func() {
+				ui.Icon(c, icons.Get("triangle-alert")).FontSize(13).TextColor(theme.Danger).Shrink(0)
+				ui.Text(c, describeError(a.pwErr)).FontSize(12.5).TextColor(theme.Danger).Grow(1).MinWidth(0)
+			})
 		}
 		submit := ui.TextInput(c, &a.pwText).Password().AutoFocus().Submitted()
 		ui.Column(c).Gap(4).Children(func() {
@@ -90,12 +103,28 @@ func (a *App) pendingHostKey() *Session {
 
 func (a *App) hostKeyView(c *ui.Context, s *Session) {
 	q := s.hostKeyQ
-	ui.Column(c).Width(460).Gap(10).Children(func() {
-		ui.Text(c, locales.HostKeyTitle()).FontSize(16).Bold()
+	ui.Column(c).Width(470).Gap(12).Children(func() {
+		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+			ui.Box(c).Size(32, 32).Center().Radius(8).Background(theme.Warning.Alpha(0.14)).Shrink(0).Children(func() {
+				ui.Icon(c, icons.Get("key-round")).FontSize(16).TextColor(theme.Warning)
+			})
+			ui.Text(c, locales.HostKeyTitle()).FontSize(15.5).Bold()
+		})
 		ui.Text(c, locales.HostKeyBody(q.Host))
-		ui.Column(c).Gap(4).Padding(8).Radius(6).Background(colors.note).Children(func() {
-			widgets.Muted(c, q.KeyType)
-			ui.Text(c, q.Fingerprint).Font("monospace").Selectable()
+		ui.Column(c).Gap(4).Padding(10, 12).Radius(7).Background(colors.note).Border(1, colors.cardBorder).Children(func() {
+			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+				widgets.Muted(c, q.KeyType).FontSize(12).Bold().Grow(1)
+				copied := a.isCopied(c, "hostkey:"+q.Fingerprint)
+				cp := widgets.IconButton(c, "copy", locales.Copy()).Size(22, 22)
+				if copied {
+					cp = widgets.IconButton(c, "check", locales.Copy()).Size(22, 22)
+				}
+				if cp.Clicked() {
+					c.WriteClipboard(q.Fingerprint)
+					a.markCopied(c, "hostkey:"+q.Fingerprint)
+				}
+			})
+			ui.Text(c, q.Fingerprint).Font("monospace").FontSize(12.5).Selectable()
 		})
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 			if ui.Button(c, locales.Reject()).Clicked() {
