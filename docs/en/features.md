@@ -1053,13 +1053,16 @@ stays, and a "Reconnect" bar appears at the top.
 ### Shell and Agent modes
 
 Use the terminal header or Ctrl+Shift+I to switch modes in the focused
-pane. Both modes share the live terminal and its scrollback. In Agent mode,
-type at the terminal cursor and press Enter to submit a question. Review the
-proposed command or multiline script, then run it with the button or
-Ctrl+Enter, edit it, or reject it. Switching back to Shell resumes typing at
-the same prompt. Questions, replies and command results remain in terminal
-history and can be searched in either mode. New session resets the model's
-conversation and leaves that history available.
+pane. Configure an OpenAI-compatible endpoint, model and API key under
+Options › AI agent. The endpoint may be a base URL or a full
+`/chat/completions` URL. The API key is stored in the system credential
+store, not `settings.json`. Both modes share the live terminal and its
+scrollback. In Agent mode, type at the terminal cursor and press Enter to
+submit a question. Review the proposed command or multiline script, then
+run it with the button or Ctrl+Enter, edit it, or reject it. Switching back
+to Shell resumes typing at the same prompt. Questions, replies and command
+results remain in terminal history and can be searched in either mode. New
+session resets the model's conversation and leaves that history available.
 Approved commands run in a separate process from the terminal's working
 directory when available. For SSH sessions, the host must allow exec
 channels. Directory and environment changes stay in that process.
