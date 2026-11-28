@@ -45,6 +45,8 @@ var langs = []struct{ test, out string }{{"en", "en"}, {"zh-Hans", "zh-CN"}}
 // shots are the frames, by name without the language and ".png". A from
 // with %s takes the language as the test spells it.
 var shots = []shot{
+	{from: "terminal-agent-approval-%s", to: "agent-approval", title: locales.AppTitle},
+	{from: "options-ai-agent-%s", to: "agent-settings", title: locales.Options},
 	{from: "readme-main-%s", to: "main", title: locales.AppTitle},
 	{from: "readme-quick-connect-%s", to: "quick-connect", title: locales.AppTitle},
 	{from: "readme-connections-%s", to: "connections", title: locales.AppTitle, crop: image.Rect(0, 390, 640, 820)},
@@ -56,7 +58,7 @@ var shots = []shot{
 	{from: "editor-tunnels-rows-%s", to: "connection-tunnels", title: locales.EditConnection},
 	{from: "import-%s", to: "import-finalshell", title: locales.ImportTitle},
 	// The editor's title is its file's host and path.
-	{from: "editor-%s", to: "file-editor", title: func() string { return "web-1:/srv/app/deploy.sh" }},
+	{from: "readme-editor-%s", to: "file-editor", title: func() string { return "web-1:/srv/app/deploy.sh" }},
 	{from: "options-file-icons-%s", to: "file-icon-themes", title: locales.Options},
 	{from: "options-colors-%s", to: "terminal-colors", title: locales.Options},
 	{from: "options-background-%s", to: "terminal-background", title: locales.Options},
@@ -65,6 +67,7 @@ var shots = []shot{
 
 // Some tests spell Chinese "zh" in their frames' names.
 var shortZh = map[string]bool{
+	"terminal-agent-approval-%s": true, "options-ai-agent-%s": true,
 	"manager-%s": true, "import-%s": true, "options-file-icons-%s": true,
 	"options-colors-%s": true, "options-background-%s": true, "shortcuts-%s": true,
 }
@@ -83,7 +86,9 @@ func main() {
 	check(err)
 	defer os.RemoveAll(tmp)
 
-	cmd := exec.Command("go", "test", "-count=1", "./internal/app")
+	// Run the scene producers, not unrelated network integration tests.
+	const scenes = "^Test(ReadmeScreenshots|TerminalAgentWorkflow|AIAgentSettingsPersist|ManagerWindow|EditorProxyPage|EditorTunnelsPage|ImportFinalShell|FileIconsPage|ColorsPage|LookPagesInChinese|BackgroundImage|ShortcutsPage)$"
+	cmd := exec.Command("go", "test", "-run", scenes, "-count=1", "./internal/app")
 	cmd.Env = append(os.Environ(), "SHOT_DIR="+tmp)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	check(cmd.Run())

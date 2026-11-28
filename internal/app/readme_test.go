@@ -2,7 +2,9 @@ package app
 
 import (
 	"io"
+	"io/fs"
 	"testing"
+	"testing/fstest"
 
 	"finallyshell/internal/config"
 	"finallyshell/locales"
@@ -44,6 +46,10 @@ func readmeApp(t *testing.T, lang string) (*App, *fakePlatform, *ui.Tester, *Ses
 	failed := demoSession(a, "backup", "10.0.0.30")
 	failed.status, failed.err = statusFailed, io.ErrUnexpectedEOF
 	a.active = 0
+	// Use stable tree keys even on systems with coarse clock resolution.
+	for _, session := range a.sessions {
+		session.Host.ID = session.Host.Name
+	}
 
 	done := make(chan struct{})
 	t.Cleanup(func() { close(done) })
@@ -72,6 +78,26 @@ func readmeApp(t *testing.T, lang string) (*App, *fakePlatform, *ui.Tester, *Ses
 func TestReadmeScreenshots(t *testing.T) {
 	for _, lang := range []string{"en", "zh-Hans"} {
 		t.Run(lang, func(t *testing.T) {
+			t.Run("file-editor", func(t *testing.T) {
+				a, p, _, s := readmeApp(t, lang)
+				files := fstest.MapFS{"deploy.sh": {Data: []byte(deployScript)}, "app.yaml": {Data: []byte(appYAML)}}
+				for i, name := range []string{"deploy.sh", "app.yaml"} {
+					tab := &editTab{id: int64(i + 1), sess: s, host: s.label(), path: "/srv/app/" + name}
+					info, err := fs.Stat(files, name)
+					if err != nil {
+						t.Fatal(err)
+					}
+					a.fillEditTab(tab, files[name].Data, info)
+					a.fe.tabs = append(a.fe.tabs, tab)
+				}
+				a.fe.sel = 0
+				a.openWindow(a.fileEditorSpec(), a.fileEditorView)
+				w := p.show(t, WindowFileEditor)
+				w.SetScale(2)
+				w.Frame()
+				saveShot(t, w, "readme-editor-"+lang+".png")
+			})
+
 			t.Run("main", func(t *testing.T) {
 				_, _, tt, _ := readmeApp(t, lang)
 				for _, want := range []string{"web-1", "docker-compose.yml", "java", "staging"} {
