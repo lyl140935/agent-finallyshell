@@ -1686,6 +1686,25 @@
   "agentEndpoint": "OpenAI-compatible endpoint",
   "agentEndpointHint": "Use a base URL or a URL ending in /chat/completions.",
   "agentModel": "Model",
+  "agentRefreshModels": "Fetch available models",
+  "agentModelsLoading": "Loading models…",
+  "agentModelsLoaded": "{count, plural, one {# model loaded. Pick one or type a model ID.} other {# models loaded. Pick one or type a model ID.}}",
+  "@agentModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentModelsEmpty": "No models returned by this endpoint. Type a model ID.",
+  "agentModelsFailed": "Could not load models: {error}",
+  "@agentModelsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "agentAPIKey": "API key",
   "agentAPIKeyHint": "Stored in the system credential store, not settings.json.",
   "@agentRequestFailed": {

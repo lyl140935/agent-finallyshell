@@ -271,11 +271,7 @@ func main() {
 	// Light, dark or the system's, native title bars included, from the
 	// first frame.
 	mygo.Theme.SetSource(themeSource(settings.Appearance))
-	useUpdater() // updates.go
 	mygo.App.WhenReady(func() {
-		if runtime.GOOS == "darwin" {
-			setAppMenu() // once the app knows its language
-		}
 		plat := &platform{windows: map[app.WindowKind]*childWindow{}}
 		a := app.New(plat)
 		a.NewTab() // it starts on the start page
@@ -318,10 +314,9 @@ func main() {
 		mygo.App.OnLocaleChanged(func(string) {
 			plat.retitle()
 			if runtime.GOOS == "darwin" {
-				setAppMenu() // its Check for Updates… in the new language
+				setAppMenu() // refresh the native menu in the new language
 			}
 		})
-		plat.watchUpdates()
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)

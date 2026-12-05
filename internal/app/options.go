@@ -110,7 +110,11 @@ var optionPages = []optionPage{
 }
 
 // openOptions opens the options window, or brings it to the front.
-func (a *App) openOptions() { a.openWindow(optionsWindow, a.optionsView) }
+func (a *App) openOptions() {
+	spec := optionsWindow
+	spec.Closed = func() { a.agentModels.cancelPending() }
+	a.openWindow(spec, a.optionsView)
+}
 
 // optionsView is the options window: the pages, and Done below them.
 // The options apply as they change, so there is nothing to confirm.
@@ -185,7 +189,6 @@ func (a *App) generalPage(c *ui.Context) {
 		a.agentOption(c)
 	})
 
-	a.updatesSection(c)
 }
 
 // changeSettings changes the settings with fn, saves them and shows the

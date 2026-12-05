@@ -6,8 +6,11 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"finallyshell/internal/config"
 	"finallyshell/internal/sshtest"
@@ -510,5 +513,118 @@ func TestAIAgentSettingsPersist(t *testing.T) {
 	p2.until(t, "the saved API key loaded", func() bool { return b.agentKeyReady })
 	if b.settings.AgentEndpoint != endpoint || b.settings.AgentModel != model || b.agentKey != key {
 		t.Fatal("the saved Agent configuration was not restored")
+	}
+	a.closeWindow(WindowOptions)
+	b.closeWindow(WindowOptions)
+}
+
+func TestAIAgentAutoFetchAndSelectModel(t *testing.T) {
+	var fetchCount atomic.Int32
+	var failMode atomic.Bool
+	var modelsVersion atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/models" {
+			http.NotFound(w, r)
+			return
+		}
+		fetchCount.Add(1)
+		if failMode.Load() {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":{"message":"bad key"}}`))
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer sk-live" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":{"message":"unauthorized"}}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if modelsVersion.Load() == 0 {
+			_, _ = w.Write([]byte(`{"data":[{"id":"gpt-6.2-sol"},{"id":"deepseek-chat"},{"id":"claude-sonnet-4"}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"data":[{"id":"gpt-6.2-sol"},{"id":"o4-mini"}]}`))
+	}))
+	defer server.Close()
+
+	a, p := testApp(t)
+	a.agentModels.debounce = 20 * time.Millisecond
+	a.settings.AgentEndpoint = server.URL + "/v1"
+	a.settings.AgentModel = "gpt-6.2-sol"
+	p.fakeSecrets.put(agentAPIKeyName, "sk-live")
+	p.SetLocale("zh-Hans")
+
+	a.openAIAgentSettings()
+	defer a.closeWindow(WindowOptions)
+	tt := p.show(t, WindowOptions)
+	tt.SetLocale("zh-Hans")
+	tt.SetDark(true)
+	p.tt = tt
+
+	// Opening Options › AI Agent automatically fetches models once the saved key loads.
+	p.until(t, "auto-fetched models", func() bool {
+		return a.agentModels.done && len(a.agentModels.models) == 3
+	})
+	wantModels := []string{"claude-sonnet-4", "deepseek-chat", "gpt-6.2-sol"}
+	if !slices.Equal(a.agentModels.models, wantModels) {
+		t.Fatalf("models = %v, want %v", a.agentModels.models, wantModels)
+	}
+	if !tt.HasText(locales.AgentModelsLoaded(3)) {
+		t.Fatalf("loaded status missing from %q", tt.Texts())
+	}
+
+	// Clicking the Model combobox opens the dropdown with all fetched models.
+	f, ok := tt.AccessByRole(ui.RoleComboBox, locales.AgentModel())
+	if !ok {
+		t.Fatalf("model combobox not found")
+	}
+	tt.ClickAt(f.Bounds.X+f.Bounds.W/2, f.Bounds.Y+f.Bounds.H/2)
+	tt.Frame()
+	if !tt.HasText("claude-sonnet-4") || !tt.HasText("deepseek-chat") {
+		t.Fatalf("model dropdown did not show fetched models: %q", tt.Texts())
+	}
+	saveShot(t, tt, "options-ai-agent-models-open-zh.png")
+
+	// Choosing a model from the dropdown updates and persists the setting.
+	if err := tt.Click("deepseek-chat"); err != nil {
+		t.Fatalf("click model option: %v", err)
+	}
+	tt.Frame()
+	if a.settings.AgentModel != "deepseek-chat" {
+		t.Fatalf("AgentModel = %q, want deepseek-chat", a.settings.AgentModel)
+	}
+	if got := fieldValue(t, tt, locales.AgentModel()); got != "deepseek-chat" {
+		t.Fatalf("model input = %q, want deepseek-chat", got)
+	}
+
+	// Typing filters the dropdown and custom model IDs remain supported.
+	typeInto(t, tt, locales.AgentModel(), "custom-model-x")
+	tt.Frame()
+	if a.settings.AgentModel != "custom-model-x" {
+		t.Fatalf("custom AgentModel = %q, want custom-model-x", a.settings.AgentModel)
+	}
+
+	// Clicking Refresh immediately refetches models from the endpoint.
+	modelsVersion.Store(1)
+	before := fetchCount.Load()
+	if err := tt.Click(locales.AgentRefreshModels()); err != nil {
+		t.Fatalf("click refresh models: %v", err)
+	}
+	p.until(t, "refreshed models", func() bool {
+		return fetchCount.Load() > before && a.agentModels.done && slices.Equal(a.agentModels.models, []string{"gpt-6.2-sol", "o4-mini"})
+	})
+	if a.settings.AgentModel != "custom-model-x" {
+		t.Fatalf("refresh overwrote chosen model: %q", a.settings.AgentModel)
+	}
+
+	// Editing the API key triggers a debounced re-fetch, and failures are displayed clearly.
+	failMode.Store(true)
+	before = fetchCount.Load()
+	typeInto(t, tt, locales.AgentAPIKey(), "sk-bad")
+	p.until(t, "debounced error fetch", func() bool {
+		return fetchCount.Load() > before && a.agentModels.done && a.agentModels.err != nil
+	})
+	if !tt.HasText(locales.AgentModelsFailed("bad key")) {
+		t.Fatalf("error message missing from %q", tt.Texts())
 	}
 }

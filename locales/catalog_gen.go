@@ -10200,6 +10200,56 @@ func (msgs Messages) AgentModel() string {
 	return Catalog.Format(msgs.locale, "agentModel", nil)
 }
 
+// AgentRefreshModels says "Fetch available models"
+// in the language the app shows.
+func AgentRefreshModels() string { return In(i18n.Locale()).AgentRefreshModels() }
+
+// AgentRefreshModels says "Fetch available models"
+// in the language of msgs.
+func (msgs Messages) AgentRefreshModels() string {
+	return Catalog.Format(msgs.locale, "agentRefreshModels", nil)
+}
+
+// AgentModelsLoading says "Loading models…"
+// in the language the app shows.
+func AgentModelsLoading() string { return In(i18n.Locale()).AgentModelsLoading() }
+
+// AgentModelsLoading says "Loading models…"
+// in the language of msgs.
+func (msgs Messages) AgentModelsLoading() string {
+	return Catalog.Format(msgs.locale, "agentModelsLoading", nil)
+}
+
+// AgentModelsLoaded says "{count, plural, one {# model loaded. Pick one or type a model ID.} other {# models loaded. Pick one or type a model I…"
+// in the language the app shows.
+func AgentModelsLoaded(count int) string { return In(i18n.Locale()).AgentModelsLoaded(count) }
+
+// AgentModelsLoaded says "{count, plural, one {# model loaded. Pick one or type a model ID.} other {# models loaded. Pick one or type a model I…"
+// in the language of msgs.
+func (msgs Messages) AgentModelsLoaded(count int) string {
+	return Catalog.Format(msgs.locale, "agentModelsLoaded", map[string]any{"count": count})
+}
+
+// AgentModelsEmpty says "No models returned by this endpoint. Type a model ID."
+// in the language the app shows.
+func AgentModelsEmpty() string { return In(i18n.Locale()).AgentModelsEmpty() }
+
+// AgentModelsEmpty says "No models returned by this endpoint. Type a model ID."
+// in the language of msgs.
+func (msgs Messages) AgentModelsEmpty() string {
+	return Catalog.Format(msgs.locale, "agentModelsEmpty", nil)
+}
+
+// AgentModelsFailed says "Could not load models: {error}"
+// in the language the app shows.
+func AgentModelsFailed(error string) string { return In(i18n.Locale()).AgentModelsFailed(error) }
+
+// AgentModelsFailed says "Could not load models: {error}"
+// in the language of msgs.
+func (msgs Messages) AgentModelsFailed(error string) string {
+	return Catalog.Format(msgs.locale, "agentModelsFailed", map[string]any{"error": error})
+}
+
 // AgentAPIKey says "API key"
 // in the language the app shows.
 func AgentAPIKey() string { return In(i18n.Locale()).AgentAPIKey() }

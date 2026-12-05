@@ -1055,7 +1055,10 @@ stays, and a "Reconnect" bar appears at the top.
 Use the terminal header or Ctrl+Shift+I to switch modes in the focused
 pane. Configure an OpenAI-compatible endpoint, model and API key under
 Options › AI agent. The endpoint may be a base URL or a full
-`/chat/completions` URL. The API key is stored in the system credential
+`/chat/completions` URL. Available models are fetched automatically from
+the endpoint's `/models` API (with a Refresh button to reload), and you
+can pick one from the searchable dropdown or enter a model ID manually.
+The API key is stored in the system credential
 store, not `settings.json`. Both modes share the live terminal and its
 scrollback. In Agent mode, type at the terminal cursor and press Enter to
 submit a question. Review the proposed command or multiline script, then
